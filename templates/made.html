@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E9ECF1">
+<title>名片建立完成</title>
+<link rel="icon" type="image/png" href="/static/favicon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surface: rgba(255,255,255,.58);
+    --txt: #2A2E37;
+    --muted: #6E7682;
+    --gold: #6A74E8;
+    --blur: saturate(1.5) blur(16px);
+    --iris: conic-gradient(from 120deg, #ff9db2, #ffd79a, #a9f0c5, #9ec8ff, #d7a9ff, #ff9db2);
+    --clay: 0 14px 34px rgba(120,130,150,.22), 0 2px 6px rgba(120,130,150,.12), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 4px rgba(255,255,255,.4);
+    --clay-sm: 0 8px 22px rgba(120,130,150,.18), 0 1px 3px rgba(120,130,150,.1), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 3px rgba(255,255,255,.35);
+    --clay-press: inset 0 3px 8px rgba(120,130,150,.26);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; background: #EDEFF3; }
+  body {
+    font-family: "Nunito", "Noto Sans TC", system-ui, sans-serif;
+    color: var(--txt); min-height: 100dvh;
+    display: grid; place-items: center; padding: 44px 20px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background-color: #E2E6EC;
+    background-image: radial-gradient(120% 80% at 50% -5%, #F6F8FB 0%, #E9ECF1 52%, #E0E4EA 100%);
+  }
+  .card { background: var(--surface); border-radius: 34px; box-shadow: var(--clay); padding: 40px 34px 34px; width: 100%; max-width: 420px; text-align: center; }
+  .seal { width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; background: var(--surface); box-shadow: var(--clay); display: grid; place-items: center; color: var(--gold); }
+  .seal svg { width: 30px; height: 30px; }
+  h1 { font-size: 23px; font-weight: 800; letter-spacing: .3px; }
+  .intro { font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 10px; margin-bottom: 24px; }
+  .url-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 16px; box-shadow: var(--clay-press); padding: 6px 6px 6px 16px; margin-bottom: 22px; }
+  .url { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: var(--txt); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  .url:hover { color: var(--gold); }
+  .copy {
+    flex: none; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--txt);
+    background: var(--surface); border: none; border-radius: 12px; box-shadow: var(--clay-sm);
+    padding: 10px 14px; transition: transform .16s ease, box-shadow .16s ease, color .16s ease;
+  }
+  .copy:hover { transform: translateY(-1px); }
+  .copy:active { transform: translateY(0); box-shadow: var(--clay-press); }
+  .copy svg { width: 15px; height: 15px; }
+  .copy.done { color: var(--gold); }
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 800; color: var(--gold);
+    background: var(--surface); border: none; border-radius: 20px; box-shadow: var(--clay-sm);
+    padding: 16px 20px; text-decoration: none; transition: transform .16s ease, box-shadow .16s ease; margin-bottom: 14px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 10px 12px 22px rgba(120,130,150,.55), -8px -8px 16px rgba(255,255,255,.9), inset 2px 2px 4px rgba(255,255,255,.7), inset -3px -4px 8px rgba(120,130,150,.22); }
+  .btn-primary:active { transform: translateY(0); box-shadow: var(--clay-press); }
+  .again { display: inline-block; font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: none; padding: 8px 16px; border-radius: 999px; transition: color .16s ease, box-shadow .16s ease; }
+  .again:hover { color: var(--txt); box-shadow: var(--clay-sm); }
+  :focus-visible { outline: none; }
+  .btn-primary:focus-visible, .copy:focus-visible, .again:focus-visible, .url:focus-visible { box-shadow: var(--clay-sm), 0 0 0 3px rgba(106,116,232,.4); }
+  .card { position: relative; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .card::after { content:""; position:absolute; inset:0; border-radius:inherit; padding:1.4px; background:var(--iris); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude; opacity:.5; pointer-events:none; }
+</style>
+</head>
+<body>
+  <section class="card">
+    <div class="seal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h1>名片建立完成</h1>
+    <p class="intro">把這個網址分享出去，別人就能看到你的名片。</p>
+
+    <div class="url-row">
+      <a class="url" id="cardUrl" href="{{ url }}" target="_blank" rel="noopener">{{ url }}</a>
+      <button class="copy" id="copyBtn" type="button" data-url="{{ url }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copyLabel">複製</span>
+      </button>
+    </div>
+
+    <a class="btn-primary" href="{{ url }}" target="_blank" rel="noopener">開啟名片</a>
+    <a class="again" href="/make">再建一張</a>
+  </section>
+
+  <script>
+    var copyBtn = document.getElementById('copyBtn');
+    var copyLabel = document.getElementById('copyLabel');
+    var resetTimer;
+    copyBtn.addEventListener('click', async function () {
+      var url = this.dataset.url;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch (e) {
+        var sel = window.getSelection();
+        var range = document.createRange();
+        range.selectNodeContents(document.getElementById('cardUrl'));
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { document.execCommand('copy'); } catch (_) {}
+        sel.removeAllRanges();
+      }
+      copyBtn.classList.add('done');
+      copyLabel.textContent = '已複製';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        copyBtn.classList.remove('done');
+        copyLabel.textContent = '複製';
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

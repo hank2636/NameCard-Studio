@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E9ECF1">
+<title>名片後台</title>
+<link rel="icon" type="image/png" href="/static/favicon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surface: rgba(255,255,255,.58);
+    --txt: #2A2E37;
+    --muted: #6E7682;
+    --gold: #6A74E8;
+    --blur: saturate(1.5) blur(16px);
+    --iris: conic-gradient(from 120deg, #ff9db2, #ffd79a, #a9f0c5, #9ec8ff, #d7a9ff, #ff9db2);
+    --clay: 0 14px 34px rgba(120,130,150,.22), 0 2px 6px rgba(120,130,150,.12), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 4px rgba(255,255,255,.4);
+    --clay-sm: 0 8px 22px rgba(120,130,150,.18), 0 1px 3px rgba(120,130,150,.1), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 3px rgba(255,255,255,.35);
+    --clay-press: inset 0 3px 8px rgba(120,130,150,.26);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; background: #EDEFF3; }
+  body {
+    font-family: "Nunito", "Noto Sans TC", system-ui, sans-serif;
+    color: var(--txt); min-height: 100dvh;
+    display: grid; place-items: center; padding: 44px 20px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background-color: #E2E6EC;
+    background-image: radial-gradient(120% 80% at 50% -5%, #F6F8FB 0%, #E9ECF1 52%, #E0E4EA 100%);
+  }
+  .card { background: var(--surface); border-radius: 34px; box-shadow: var(--clay); padding: 40px 34px 36px; width: 100%; max-width: 400px; text-align: center; }
+  h1 { font-size: 24px; font-weight: 800; letter-spacing: .3px; }
+  .intro { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 12px; margin-bottom: 26px; }
+  .error { font-size: 13px; font-weight: 700; color: #C0492F; margin-bottom: 18px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 800; color: var(--gold);
+    background: var(--surface); border: none; border-radius: 20px; box-shadow: var(--clay-sm);
+    padding: 16px 20px; transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 10px 12px 22px rgba(120,130,150,.55), -8px -8px 16px rgba(255,255,255,.9), inset 2px 2px 4px rgba(255,255,255,.7), inset -3px -4px 8px rgba(120,130,150,.22); }
+  .btn-primary:active { transform: translateY(0); box-shadow: var(--clay-press); }
+  :focus-visible { outline: none; }
+  .btn-primary:focus-visible { box-shadow: var(--clay-sm), 0 0 0 3px rgba(106,116,232,.4); }
+  .card { position: relative; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .card::after { content:""; position:absolute; inset:0; border-radius:inherit; padding:1.4px; background:var(--iris); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude; opacity:.5; pointer-events:none; }
+</style>
+</head>
+<body>
+  <section class="card">
+    <h1>名片後台</h1>
+    <p class="intro">點下方按鈕，系統會把一次性登入碼寄到你的信箱。</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form method="post" action="/login">
+      <button class="btn-primary" type="submit">寄送登入碼到我的信箱</button>
+    </form>
+  </section>
+</body>
+</html>

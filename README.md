@@ -1,0 +1,58 @@
+# Namecard Studio
+
+一套自架的數位名片產生器。用 FastAPI 寫成，內建 14 套可即時預覽的卡片風格，登入後填資料就能產出一張有獨立網址、OG 分享圖與 QR code 的名片頁。
+
+想自己開一個名片服務給朋友用，clone 下來、填好 Gmail 寄信設定就能跑。
+
+## 功能
+
+- 14 套風格：軟陶、柔白、光映、流光、粉彩、暮藍、霧玻璃、冰晶、液光、紙雕、暗絨、曜黑、山嵐、深海。側欄即時預覽，上下鍵可切換套用。
+- 製作頁可填中英文姓名（可切換哪個為主）、職稱、公司、標語、技能標籤（每個標籤可附詳細說明，點擊展開）、各社群連結、Email、電話、LINE。
+- 每張名片有自己的 slug 網址、PIL 產生的 OG 分享圖、QR code 與「複製名片連結」。
+- 登入走 Email OTP；擁有者可產生邀請連結讓別人也能建立自己的名片。
+
+## 快速開始
+
+需要 Python 3.12。OG 圖的中文字型在 Linux 上請先裝 `fonts-wqy-zenhei` 與 `fonts-dejavu`。
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env          # 填 GMAIL_USER / GMAIL_APP_PASSWORD / OWNER_EMAIL
+uvicorn app.main:app --host 0.0.0.0 --port 18854
+```
+
+開 `http://localhost:18854/ui` 看樣板預覽、`/make` 製作名片。登入驗證碼會寄到 `.env` 的 `OWNER_EMAIL`。
+
+## 設定
+
+| 變數 | 說明 |
+| --- | --- |
+| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | 寄送登入 OTP 的 Gmail 帳號與應用程式密碼 |
+| `OWNER_EMAIL` | 網站擁有者信箱，OTP 寄到這 |
+| `PUBLIC_BASE` | 對外網址，OG 圖 / QR / 分享連結用 |
+| `BRAND_DOMAIN` | OG 圖頁尾顯示的品牌網域文字 |
+| `HOME_SLUG` | 首頁 `/` 要導向的名片 slug，留空則顯示樣板入口 |
+| `SECRET_KEY` | Session 金鑰，留空會自動產生在 `data/secret.key` |
+
+`data/`（SQLite 名片資料庫、金鑰）、`.env`、使用者頭像與真實名片 OG 圖都不會進版控，放心公開。
+
+## 部署
+
+正式環境用任一 ASGI 方式跑 `app.main:app` 即可（systemd + uvicorn、gunicorn with uvicorn worker、容器皆可），前面擺反向代理處理 TLS。記得把 `PUBLIC_BASE` 設成實際網域。
+
+## 專案結構
+
+```
+app/
+  main.py      路由、名片渲染、登入/邀請流程
+  db.py        SQLite 存取與欄位正規化
+  og.py        PIL 產生 OG 分享圖（每套風格一組配色）
+  styles.py    風格註冊表（順序 = 側欄顯示順序）
+  mailer.py    Gmail SMTP 寄 OTP
+templates/
+  styles/      14 套風格各一份卡片模板（clay.html 為 splice 基底）
+  ui.html make.html made.html login.html verify.html admin.html
+static/        swatch 以外的靜態資源、字型背景圖、favicon
+```
+
+要擴充或改風格，先讀 `CLAUDE.md`，裡面說明了 splice 共用結構與新增風格的步驟。

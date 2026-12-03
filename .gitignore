@@ -1,0 +1,24 @@
+# 密鑰與資料
+.env
+data/*.db
+data/secret.key
+
+# 使用者上傳的頭像（保留資料夾本身）
+data/avatars/*
+!data/avatars/.gitkeep
+static/avatars/*
+!static/avatars/.gitkeep
+
+# 真實名片產生的 OG 圖（保留 demo 與 preview 範例圖）
+static/og/*.png
+!static/og/_demo-*.png
+!static/og/_preview-*.png
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 其他
+*.bak
+.DS_Store

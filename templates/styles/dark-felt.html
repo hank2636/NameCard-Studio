@@ -1,0 +1,235 @@
+{% macro icon(key) %}{% if key == 'threads' %}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg>{% elif key == 'instagram' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>{% elif key == 'email' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>{% elif key == 'line' %}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>{% elif key == 'web' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.8" ry="9"/><path d="M3 9h18M3 15h18"/></svg>{% elif key == 'linkedin' %}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>{% endif %}{% endmacro %}<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101012">
+<title>{{ card.eng_name or card.zh_name }} | 電子名片</title>
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{ og_title }}">
+<meta property="og:description" content="{{ og_desc }}">
+<meta property="og:image" content="{{ og_image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="{{ og_url }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ og_title }}">
+<meta name="twitter:description" content="{{ og_desc }}">
+<meta name="twitter:image" content="{{ og_image }}">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --txt: #dcdce1;
+    --muted: #8c8c94;
+    --surface: #202024;
+    --chip: #17171a;
+    --silver: #cfcfd6;
+    --felt: 8px 8px 20px rgba(0,0,0,.82), -5px -5px 15px rgba(255,255,255,.035), inset 1px 1px 2px rgba(255,255,255,.07), inset -5px -6px 12px rgba(0,0,0,.66);
+    --felt-sm: 5px 5px 13px rgba(0,0,0,.72), -4px -4px 11px rgba(255,255,255,.03), inset 1px 1px 2px rgba(255,255,255,.06), inset -3px -4px 9px rgba(0,0,0,.6);
+    --felt-press: inset 4px 4px 10px rgba(0,0,0,.78), inset -3px -3px 8px rgba(255,255,255,.05);
+    --emboss: 0 1px 0 rgba(255,255,255,.09), 0 -1px 1px rgba(0,0,0,.55);
+    --glyph-emboss: drop-shadow(0 1px 0 rgba(255,255,255,.13)) drop-shadow(0 -1px 1px rgba(0,0,0,.5));
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; background: #1b1b20; }
+  body {
+    font-family: "Nunito", "Noto Sans TC", system-ui, sans-serif;
+    color: var(--txt); min-height: 100dvh;
+    display: grid; place-items: center; padding: 44px 20px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background-color: #0b0b0d;
+    background-image: radial-gradient(135% 95% at 50% 2%, #1b1b20 0%, #141417 42%, #0b0b0d 100%);
+  }
+  body::before { content: ""; position: fixed; inset: 0; background-image: var(--noise); opacity: .05; pointer-events: none; z-index: 0; }
+  .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; position: relative; z-index: 1; }
+
+  .felt-grain { position: relative; }
+  .felt-grain::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background-image: var(--noise); opacity: .06; mix-blend-mode: overlay; pointer-events: none; }
+
+  .profile {
+    background: var(--surface); border-radius: 36px; box-shadow: var(--felt);
+    padding: 36px 30px 30px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .avatar { width: 128px; height: 128px; border-radius: 50%; background: var(--surface); box-shadow: var(--felt); display: grid; place-items: center; padding: 12px; }
+  .avatar-inner { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; box-shadow: inset 3px 3px 8px rgba(0,0,0,.7), inset -2px -2px 6px rgba(255,255,255,.05); display: grid; place-items: center; background: #1a1a1d; color: var(--silver); font-size: 40px; font-weight: 800; text-shadow: var(--emboss); }
+  .avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(.25) brightness(.92) contrast(1.02); }
+  .name-en { font-size: 30px; font-weight: 800; color: #e6e6ea; margin-top: 22px; letter-spacing: .5px; text-shadow: var(--emboss); }
+  .name { font-size: 15.5px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  .title { font-size: 15px; font-weight: 700; margin-top: 15px; color: #d2d2d8; text-shadow: var(--emboss); }
+  .org { font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .bio { font-size: 13px; color: var(--muted); margin-top: 15px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
+  .chip { font-size: 12.5px; font-weight: 700; color: #c7c7cd; padding: 8px 16px; border-radius: 999px; background: var(--chip); box-shadow: var(--felt-sm); text-shadow: var(--emboss); }
+
+  .actions { display: flex; flex-direction: column; gap: 14px; }
+  .btn {
+    display: flex; align-items: center; gap: 15px; width: 100%; text-align: left; cursor: pointer;
+    background: var(--surface); border: none; border-radius: 24px; box-shadow: var(--felt-sm);
+    padding: 14px 18px; font-family: inherit; font-size: 15.5px; font-weight: 700; color: #dadae0; text-decoration: none;
+    transition: transform .16s ease, box-shadow .16s ease; text-shadow: var(--emboss);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 9px 11px 22px rgba(0,0,0,.82), -6px -6px 14px rgba(255,255,255,.04), inset 1px 1px 2px rgba(255,255,255,.07), inset -4px -5px 10px rgba(0,0,0,.6); }
+  .btn:active { transform: translateY(0); box-shadow: var(--felt-press); }
+  .btn .ic {
+    width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 15px;
+    background: var(--chip); box-shadow: inset 2px 2px 5px rgba(0,0,0,.7), inset -2px -3px 6px rgba(255,255,255,.05), 2px 2px 5px rgba(0,0,0,.4);
+    color: var(--silver);
+  }
+  .btn .ic svg { width: 21px; height: 21px; filter: var(--glyph-emboss); }
+  .ic-save { background: linear-gradient(145deg, #3a3a40, #202024); }
+  .btn .sub { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: none; }
+  .btn .lead { flex: 1; min-width: 0; }
+  .btn .chev { color: var(--muted); width: 17px; height: 17px; flex: none; transition: transform .16s ease; }
+  .btn:hover .chev { transform: translateX(3px); }
+  .btn.save { justify-content: center; gap: 12px; color: #e9e9ee; }
+  .btn.save .lead { flex: 0 0 auto; }
+
+  .qr-view { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 28px 22px; background: radial-gradient(135% 95% at 50% 2%, #1b1b20 0%, #141417 45%, #0b0b0d 100%); }
+  .qr-view.open { display: grid; }
+  .qr-card { background: var(--surface); border-radius: 36px; box-shadow: var(--felt); padding: 34px 32px 26px; width: 100%; max-width: 352px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .qr-frame { background: #e9e9ec; border-radius: 26px; padding: 22px; box-shadow: inset 3px 3px 8px rgba(0,0,0,.5), inset -2px -2px 6px rgba(255,255,255,.5), 4px 4px 12px rgba(0,0,0,.5); }
+  .qr-frame svg { width: 236px; height: 236px; display: block; shape-rendering: crispEdges; }
+  .qr-frame svg rect { fill: #e9e9ec; }
+  .qr-frame svg path { fill: #141417; }
+  .qr-name { font-size: 18px; font-weight: 800; color: #e6e6ea; margin-top: 24px; letter-spacing: .3px; text-shadow: var(--emboss); }
+  .qr-hint { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 5px; }
+  .qr-close { margin-top: 24px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700; color: #dadae0; background: var(--surface); border: none; border-radius: 999px; padding: 12px 34px; box-shadow: var(--felt-sm); transition: transform .16s ease, box-shadow .16s ease; text-shadow: var(--emboss); }
+  .qr-close:hover { transform: translateY(-2px); }
+  .qr-close:active { transform: translateY(0); box-shadow: var(--felt-press); }
+
+  :focus-visible { outline: none; }
+  .btn:focus-visible { box-shadow: var(--felt-sm), 0 0 0 3px rgba(207,207,214,.3); }
+  @media (max-width: 430px) {
+    body { padding: 28px 14px; }
+    .profile { padding: 32px 24px 26px; }
+    .qr-frame svg { width: 208px; height: 208px; }
+  }
+</style>
+<style>
+  .chip-exp { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; user-select: none; }
+  .chip-caret { width: 13px; height: 13px; flex: none; opacity: .55; transition: transform .22s ease; }
+  .chip-exp.on .chip-caret { transform: rotate(180deg); opacity: .9; }
+  .skill-desc { width: 100%; margin-top: 12px; font-size: 13.5px; line-height: 1.78; color: inherit; text-align: left; white-space: pre-wrap; background: color-mix(in srgb, currentColor 9%, transparent); border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 16px; padding: 14px 17px; animation: skillDescIn .22s ease; }
+  @keyframes skillDescIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+  .chip-exp:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 55%, transparent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="profile felt-grain">
+      <div class="avatar"><div class="avatar-inner">{% if card.avatar_url %}<img src="{{ card.avatar_url }}" alt="{{ card.zh_name }}">{% else %}{{ (card.eng_name or card.zh_name or '?')[0]|upper }}{% endif %}</div></div>
+      {% if card.primary_name %}<p class="name-en">{{ card.primary_name }}</p>{% endif %}
+      {% if card.secondary_name %}<h1 class="name">{{ card.secondary_name }}</h1>{% endif %}
+      {% if card.title %}<p class="title">{{ card.title }}</p>{% endif %}
+      {% if card.org %}<p class="org">{{ card.org }}</p>{% endif %}
+      {% if card.slogan %}<p class="bio">{{ card.slogan }}</p>{% endif %}
+      {% if card.skills %}<div class="skills">{% for s in card.skills %}{% if s.desc %}<span class="chip chip-exp" role="button" tabindex="0" data-desc="{{ s.desc }}">{{ s.name }}<svg class="chip-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></span>{% else %}<span class="chip">{{ s.name }}</span>{% endif %}{% endfor %}</div>{% if card.skills|selectattr('desc')|list %}<div class="skill-desc" id="skillDesc" hidden></div>{% endif %}{% endif %}
+    </section>
+
+    <div class="actions">
+      {% for ln in links %}
+      <a class="btn felt-grain" href="{{ ln.href }}"{% if ln.blank %} target="_blank" rel="noopener"{% endif %}>
+        <span class="ic ic-{{ ln.key }}">{{ icon(ln.key) }}</span>
+        <span class="lead">{{ ln.label }}{% if ln.sub %}<span class="sub">{{ ln.sub }}</span>{% endif %}</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+      {% endfor %}
+      <button class="btn felt-grain qr" id="qrBtn" type="button">
+        <span class="ic ic-qr"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h3v2h-3v-2zm5 0h3v3h-2v-1h-1v-2zm-5 3h2v2h-2v-2zm3 1h2v2h2v2h-4v-4zm-3 3h2v2h-2v-2zm7-1h2v3h-2v-3z"/></svg></span>
+        <span class="lead">QR Code<span class="sub">掃描開啟名片</span></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="btn felt-grain copy-link" id="copyLinkBtn" type="button">
+        <span class="ic ic-qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+        <span class="lead">複製名片連結</span>
+      </button>
+      {% if card.phone or card.email or card.website %}
+      <button class="btn felt-grain save" id="saveContact" type="button">
+        <span class="ic ic-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+        <span class="lead">儲存聯絡人</span>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="qr-view" id="qrView">
+    <div class="qr-card felt-grain">
+      <div class="qr-frame" id="qrFrame"></div>
+      <p class="qr-name">{{ card.zh_name }}{% if card.eng_name %} · {{ card.eng_name }}{% endif %}</p>
+      <p class="qr-hint">掃描開啟這張名片</p>
+      <button class="qr-close" id="qrClose" type="button">返回</button>
+    </div>
+  </div>
+
+  <script src="/static/qr.min.js"></script>
+  <script>
+    (function () {
+      {% if is_demo %}var url = 'https://example.com/demo';{% else %}
+      var url = location.origin + location.pathname;
+      if (!/^https?:/.test(url)) url = 'https://example.com';{% endif %}
+      var q = qrcode(0, 'M');
+      q.addData(url); q.make();
+      document.getElementById('qrFrame').innerHTML = q.createSvgTag({ cellSize: 1, margin: 0, scalable: true });
+    })();
+
+    var cl = document.getElementById('copyLinkBtn');
+    if (cl) cl.addEventListener('click', function () {
+      {% if is_demo %}var link = 'https://example.com';{% else %}var link = location.origin + location.pathname;
+      if (!/^https?:/.test(link)) link = 'https://example.com';{% endif %}
+      var lead = cl.querySelector('.lead'); var orig = lead.textContent;
+      var done = function () { lead.textContent = '已複製連結'; setTimeout(function () { lead.textContent = orig; }, 1800); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(link).then(done).catch(done); }
+      else { var ta = document.createElement('textarea'); ta.value = link; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); done(); }
+    });
+
+    (function () {
+      var panel = document.getElementById('skillDesc');
+      var chips = document.querySelectorAll('.chip-exp');
+      if (!panel || !chips.length) return;
+      function toggle(c) {
+        var open = c.classList.contains('on');
+        chips.forEach(function (x) { x.classList.remove('on'); });
+        if (open) { panel.hidden = true; panel.textContent = ''; return; }
+        c.classList.add('on');
+        panel.textContent = c.dataset.desc || '';
+        panel.hidden = false;
+      }
+      chips.forEach(function (c) {
+        c.addEventListener('click', function () { toggle(c); });
+        c.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(c); }
+        });
+      });
+    })();
+
+    var sc = document.getElementById('saveContact');
+    if (sc) sc.addEventListener('click', function () {
+      var vcard = [
+        'BEGIN:VCARD', 'VERSION:3.0',
+        'FN:{{ card.zh_name or card.eng_name }}',
+        'N:{{ card.zh_name or card.eng_name }};;;;'{% if card.org %},
+        'ORG:{{ card.org }}'{% endif %}{% if card.title %},
+        'TITLE:{{ card.title }}'{% endif %}{% if card.phone %},
+        'TEL;TYPE=CELL:{{ card.phone }}'{% endif %}{% if card.email %},
+        'EMAIL:{{ card.email }}'{% endif %}{% if card.website %},
+        'URL:{{ card.website }}'{% endif %},
+        'END:VCARD'
+      ].join('\r\n');
+      var blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = '{{ card.eng_name or card.zh_name }}.vcf';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+
+    var qrView = document.getElementById('qrView');
+    document.getElementById('qrBtn').addEventListener('click', function () { qrView.classList.add('open'); document.body.style.overflow = 'hidden'; });
+    document.getElementById('qrClose').addEventListener('click', function () { qrView.classList.remove('open'); document.body.style.overflow = ''; });
+    qrView.addEventListener('click', function (e) { if (e.target === qrView) { qrView.classList.remove('open'); document.body.style.overflow = ''; } });
+  </script>
+</body>
+</html>
