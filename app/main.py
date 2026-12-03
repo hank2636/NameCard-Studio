@@ -160,8 +160,8 @@ def _safe_url(u, limit=400):
     u = (u or "").strip()[:limit]
     if not u:
         return ""
-    head = u.split("/", 1)[0]
-    if ":" in head and not u.lower().startswith(("http://", "https://")):
+    scheme = urlparse(u).scheme.lower()
+    if scheme and scheme not in ("http", "https"):
         return ""
     return u
 
@@ -170,8 +170,8 @@ def _render_href(u):
     u = (u or "").strip()
     if not u:
         return ""
-    head = u.split("/", 1)[0]
-    if ":" in head and not u.lower().startswith(("http://", "https://", "mailto:", "tel:")):
+    scheme = urlparse(u).scheme.lower()
+    if scheme and scheme not in ("http", "https", "mailto", "tel"):
         return "#"
     return u
 
