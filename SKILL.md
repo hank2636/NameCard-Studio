@@ -36,6 +36,33 @@ description: Build a self-hostable digital namecard (digital business card) webs
 | `HOME_SLUG` | 首頁 `/` 要導向的名片 slug，留空則顯示樣板入口 |
 | `SECRET_KEY` | Session 金鑰，留空自動產生在 `data/secret.key` |
 
+## 要帶使用者完成的事
+
+建置時這幾件事得使用者自己準備，agent 要主動問、並一步步帶他做，不要只丟一句「填好 .env」：
+
+### 1. Gmail 應用程式密碼（寄登入 OTP 用）
+
+登入碼走 Gmail SMTP，需要「應用程式密碼」，**不是** Gmail 的登入密碼。帶使用者這樣拿：
+
+1. 進 Google 帳號 → 安全性（<https://myaccount.google.com/security>），先開啟**兩步驟驗證**；沒開就產生不了應用程式密碼。
+2. 到 <https://myaccount.google.com/apppasswords>（或在帳號設定搜尋「應用程式密碼 / App passwords」）。
+3. 隨便取個名稱（例如 `namecard`）按產生，會得到一組 **16 碼**密碼。
+4. 把那 16 碼（去掉空格）填進 `.env` 的 `GMAIL_APP_PASSWORD`；`GMAIL_USER` 填這個 Gmail 地址；`OWNER_EMAIL` 填要收登入碼的信箱（通常同一個）。
+
+### 2. 想先本機測、還沒設 Gmail
+
+`GMAIL_USER` / `GMAIL_APP_PASSWORD` 留空即可——這時 OTP 不寄信，直接印在終端機（`[DEV-OTP] <email> -> 123456`），用那串就能登入 `/make`。適合先把服務跑起來看效果。
+
+### 3. 對外公開（選配）
+
+- `PUBLIC_BASE` 設成實際網域，OG 分享圖 / QR / 分享連結才會指對。
+- 前面擺反向代理（Caddy / Nginx / Cloudflare Tunnel）處理 TLS。
+- `HOME_SLUG` 填某張名片的 slug，首頁 `/` 就直接顯示那張；留空則首頁顯示樣板入口。
+
+### 4. OG 圖中文字型（Linux）
+
+OG 分享圖用 PIL 畫中文，Linux 上要先裝字型否則中文變方塊：`sudo apt install fonts-wqy-zenhei fonts-dejavu`。
+
 ## 架構地圖
 
 - `app/main.py` — 所有路由。`_render_card()` 組模板 context；`DEMO_CARD` 是 `/demo` 假資料；登入 `/login`→OTP→`/verify`；`/invite/{token}` 讓站長邀請他人建卡；`/{slug}` catch-all 放最後。

@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-66_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-93_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -20,12 +20,41 @@
 
 想自己開一個名片服務給朋友用，clone 下來、填好 Gmail 寄信設定就能跑。
 
+## 用 AI 幫你建這套服務（最快）
+
+這個 repo 本身就是一份 **Agent Skill**（見 [`SKILL.md`](SKILL.md)）。把它交給你的 AI coding 工具（Claude Code、Codex、Cursor…），用自己的話講一句就行，它會讀 `SKILL.md`，照著把整套服務架在你的環境裡：
+
+> 照這個 repo 的 SKILL.md，在我的電腦幫我建一套數位名片網站。
+
+AI 會依序幫你做：
+
+1. 把 `app/`、`templates/`、`static/` 複製到你的專案，`pip install -r requirements.txt`。
+2. `cp .env.example .env`，帶你填 `GMAIL_USER` / `GMAIL_APP_PASSWORD` / `OWNER_EMAIL`（Gmail 應用程式密碼怎麼拿，`SKILL.md` 有逐步教學）。
+3. 跑 `./run.sh`，開 `http://localhost:18854/ui` 看樣板、`/make` 做第一張名片。
+4. 要對外就把 `PUBLIC_BASE` 換成你的網域、前面擺反向代理處理 TLS。
+
+你要準備的只有兩樣：一個開了兩步驟驗證的 Gmail 帳號（用來寄登入碼），以及選配的對外網域。其餘 AI 會按 `SKILL.md` 一步步帶你完成。
+
 ## 功能
 
 - 14 套風格：軟陶、柔白、光映、流光、粉彩、暮藍、霧玻璃、冰晶、液光、紙雕、暗絨、曜黑、山嵐、深海。側欄即時預覽，上下鍵可切換套用。
 - 製作頁可填中英文姓名（可切換哪個為主）、職稱、公司、標語、技能標籤（每個標籤可附詳細說明，點擊展開）、各社群連結、Email、電話、LINE。
 - 每張名片有自己的 slug 網址、PIL 產生的 OG 分享圖、QR code 與「複製名片連結」。
 - 登入走 Email OTP；擁有者可產生邀請連結讓別人也能建立自己的名片。
+
+## 畫面
+
+<p align="center">
+  <img src="docs/card-light.png" width="250" alt="成品名片頁（淺色）">
+  &nbsp;&nbsp;
+  <img src="docs/card-dark.png" width="250" alt="成品名片頁（深色）">
+</p>
+<p align="center"><sub>成品名片頁 — 同一張卡片套不同風格，附技能展開、QR code、儲存聯絡人</sub></p>
+
+<p align="center">
+  <img src="docs/make.png" width="520" alt="製作卡片頁">
+</p>
+<p align="center"><sub>製作卡片頁 — 填好資料，一鍵生成名片</sub></p>
 
 ## 快速開始
 
