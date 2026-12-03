@@ -6,7 +6,7 @@
 
 <h1 align="center">Namecard Studio</h1>
 
-<p align="center">セルフホスト型のデジタル名刺ジェネレーター — 14 種のライブプレビュースタイル、OG シェア画像、QR コード、メール OTP ログイン</p>
+<p align="center">自分と周りの友達のために、無料のデジタル名刺を — 14 種のライブプレビュースタイル、個人名刺を手軽に見せる<br>対応リンク：Instagram、Threads、YouTube、LinkedIn、LINE、Website、名刺 QR コード</p>
 
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>

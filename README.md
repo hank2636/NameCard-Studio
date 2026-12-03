@@ -6,7 +6,7 @@
 
 <h1 align="center">Namecard Studio</h1>
 
-<p align="center">自架的數位名片產生器 — 14 套即時預覽風格、OG 分享圖、QR code、Email OTP 登入</p>
+<p align="center">為自己與周圍的朋友打造免費的數位名片 — 14 套即時預覽風格、輕鬆展示個人名片<br>支援連結：Instagram、Threads、YouTube、LinkedIn、LINE、Website、名片 QR code</p>
 
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>

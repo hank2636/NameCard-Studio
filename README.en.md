@@ -6,7 +6,7 @@
 
 <h1 align="center">Namecard Studio</h1>
 
-<p align="center">A self-hostable digital namecard generator — 14 live-preview styles, OG share images, QR codes, email-OTP login</p>
+<p align="center">Build a free digital namecard for yourself and the friends around you — 14 live-preview styles, show your card off with ease<br>Supported links: Instagram, Threads, YouTube, LinkedIn, LINE, Website, card QR code</p>
 
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
