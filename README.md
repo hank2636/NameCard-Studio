@@ -16,6 +16,18 @@
   <img src="docs/preview.gif" width="860" alt="樣板瀏覽：點左側樣板，右側即時切換風格">
 </p>
 
+<p align="center">
+  <img src="docs/card-full-1.png" width="300" alt="成品名片頁（上半）">
+  &nbsp;&nbsp;
+  <img src="docs/card-full-2.png" width="300" alt="成品名片頁（下半）">
+</p>
+<p align="center"><sub>完整成品名片頁（較長，拆成上下兩段）：頭像、介紹、可展開技能標籤、各社群連結、QR code、一鍵儲存聯絡人</sub></p>
+
+<p align="center">
+  <img src="docs/make.png" width="520" alt="製作卡片頁">
+</p>
+<p align="center"><sub>製作卡片頁 — 填好資料，一鍵生成名片</sub></p>
+
 用 FastAPI 寫成，內建 14 套可即時預覽的卡片風格，登入後填資料就能產出一張有獨立網址、OG 分享圖與 QR code 的名片頁。
 
 想自己開一個名片服務給朋友用，clone 下來、填好 Gmail 寄信設定就能跑。
@@ -41,22 +53,6 @@ AI 會依序幫你做：
 - 製作頁可填中英文姓名（可切換哪個為主）、職稱、公司、標語、技能標籤（每個標籤可附詳細說明，點擊展開）、各社群連結、Email、電話、LINE。
 - 每張名片有自己的 slug 網址、PIL 產生的 OG 分享圖、QR code 與「複製名片連結」。
 - 登入走 Email OTP；擁有者可產生邀請連結讓別人也能建立自己的名片。
-
-## 畫面
-
-完整成品名片頁（頁面較長，拆成上下兩段）：
-
-<p align="center">
-  <img src="docs/card-full-1.png" width="300" alt="成品名片頁（上半）">
-  &nbsp;&nbsp;
-  <img src="docs/card-full-2.png" width="300" alt="成品名片頁（下半）">
-</p>
-<p align="center"><sub>一張完整名片：頭像、介紹、可展開的技能標籤、各社群連結、QR code、一鍵儲存聯絡人（深色等其他風格見上方 GIF）</sub></p>
-
-<p align="center">
-  <img src="docs/make.png" width="520" alt="製作卡片頁">
-</p>
-<p align="center"><sub>製作卡片頁 — 填好資料，一鍵生成名片</sub></p>
 
 ## 快速開始
 
