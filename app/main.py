@@ -97,6 +97,9 @@ def build_links(card):
     if card.get("instagram"):
         links.append({"key": "instagram", "label": "Instagram", "href": card["instagram"],
                       "sub": _handle_from_url(card["instagram"]), "blank": True})
+    if card.get("youtube"):
+        links.append({"key": "youtube", "label": "YouTube", "href": card["youtube"],
+                      "sub": "", "blank": True})
     if card.get("email"):
         links.append({"key": "email", "label": "Email", "href": "mailto:" + card["email"],
                       "sub": card["email"], "blank": False})
@@ -164,6 +167,7 @@ DEMO_CARD = {
     ],
     "threads": "https://www.threads.net/@yuki.demo",
     "instagram": "https://www.instagram.com/yuki.demo",
+    "youtube": "https://www.youtube.com/@yuki.demo",
     "linkedin": "https://www.linkedin.com/in/yuki-demo",
     "website": "https://yuki.example.com",
     "email": "hello@example.com",
@@ -230,6 +234,7 @@ async def make_post(
     avatar: UploadFile = File(None),
     threads: str = Form(""),
     instagram: str = Form(""),
+    youtube: str = Form(""),
     linkedin: str = Form(""),
     website: str = Form(""),
     email: str = Form(""),
@@ -247,6 +252,7 @@ async def make_post(
         "eng_name": eng_name.strip(), "zh_name": zh_name.strip(),
         "title": title.strip(), "org": org.strip(), "slogan": slogan.strip(),
         "skills": skill_list, "threads": threads.strip(), "instagram": instagram.strip(),
+        "youtube": youtube.strip(),
         "linkedin": linkedin.strip(), "website": website.strip(), "email": email.strip(),
         "line_url": line_url.strip(), "phone": phone.strip(), "style": style.strip() or "clay",
         "lang_primary": "zh" if lang_primary == "zh" else "en",
@@ -356,12 +362,13 @@ def _skills_from_form(names, descs):
 
 
 def _build_data(eng_name, zh_name, title, org, slogan, skills,
-                threads, instagram, linkedin, website, email, line_url, phone, style,
+                threads, instagram, youtube, linkedin, website, email, line_url, phone, style,
                 lang_primary="en"):
     return {
         "eng_name": eng_name.strip(), "zh_name": zh_name.strip(),
         "title": title.strip(), "org": org.strip(), "slogan": slogan.strip(),
         "skills": skills, "threads": threads.strip(), "instagram": instagram.strip(),
+        "youtube": youtube.strip(),
         "linkedin": linkedin.strip(), "website": website.strip(), "email": email.strip(),
         "line_url": line_url.strip(), "phone": phone.strip(), "style": style.strip() or "clay",
         "lang_primary": "zh" if lang_primary == "zh" else "en",
@@ -388,7 +395,8 @@ async def edit_post(request: Request, slug: str,
                     title: str = Form(""), org: str = Form(""), slogan: str = Form(""),
                     skill_name: list[str] = Form([]), skill_desc: list[str] = Form([]),
                     avatar: UploadFile = File(None),
-                    threads: str = Form(""), instagram: str = Form(""), linkedin: str = Form(""),
+                    threads: str = Form(""), instagram: str = Form(""), youtube: str = Form(""),
+                    linkedin: str = Form(""),
                     website: str = Form(""), email: str = Form(""), line_url: str = Form(""),
                     phone: str = Form(""), style: str = Form("clay"), lang_primary: str = Form("en")):
     if request.session.get("authed") is not True:
@@ -396,7 +404,7 @@ async def edit_post(request: Request, slug: str,
     if db.get_card(slug) is None:
         return PlainTextResponse("找不到這張名片", status_code=404)
     data = _build_data(eng_name, zh_name, title, org, slogan, _skills_from_form(skill_name, skill_desc),
-                       threads, instagram, linkedin, website, email, line_url, phone, style, lang_primary)
+                       threads, instagram, youtube, linkedin, website, email, line_url, phone, style, lang_primary)
     avatar_path, err = await _save_avatar(avatar, slug)
     if err:
         return err
@@ -457,13 +465,14 @@ async def invite_post(request: Request, token: str,
                       title: str = Form(""), org: str = Form(""), slogan: str = Form(""),
                       skill_name: list[str] = Form([]), skill_desc: list[str] = Form([]),
                       avatar: UploadFile = File(None),
-                      threads: str = Form(""), instagram: str = Form(""), linkedin: str = Form(""),
+                      threads: str = Form(""), instagram: str = Form(""), youtube: str = Form(""),
+                      linkedin: str = Form(""),
                       website: str = Form(""), email: str = Form(""), line_url: str = Form(""),
                       phone: str = Form(""), style: str = Form("clay"), lang_primary: str = Form("en")):
     if db.get_invite(token) is None:
         return PlainTextResponse("此分享連結已失效（30 分鐘內有效）", status_code=410)
     data = _build_data(eng_name, zh_name, title, org, slogan, _skills_from_form(skill_name, skill_desc),
-                       threads, instagram, linkedin, website, email, line_url, phone, style, lang_primary)
+                       threads, instagram, youtube, linkedin, website, email, line_url, phone, style, lang_primary)
     slug = db._unique_slug(db._slugify(data["eng_name"], data["zh_name"]))
     avatar_path, err = await _save_avatar(avatar, slug)
     if err:

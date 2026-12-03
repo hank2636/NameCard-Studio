@@ -9,7 +9,7 @@ TPE = timezone(timedelta(hours=8))
 
 _COLUMNS = [
     "slug", "eng_name", "zh_name", "title", "org", "slogan", "skills",
-    "avatar_path", "threads", "instagram", "linkedin", "website", "email",
+    "avatar_path", "threads", "instagram", "youtube", "linkedin", "website", "email",
     "line_url", "phone", "style", "lang_primary", "created_at",
 ]
 
@@ -52,6 +52,7 @@ def init_db(path=None):
                 avatar_path TEXT,
                 threads TEXT,
                 instagram TEXT,
+                youtube TEXT,
                 linkedin TEXT,
                 website TEXT,
                 email TEXT,
@@ -65,6 +66,10 @@ def init_db(path=None):
         )
         try:
             conn.execute("ALTER TABLE cards ADD COLUMN lang_primary TEXT NOT NULL DEFAULT 'en'")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE cards ADD COLUMN youtube TEXT")
         except sqlite3.OperationalError:
             pass
         conn.execute(
@@ -123,6 +128,7 @@ def insert_card(data, path=None):
         "avatar_path": data.get("avatar_path"),
         "threads": data.get("threads") or "",
         "instagram": data.get("instagram") or "",
+        "youtube": data.get("youtube") or "",
         "linkedin": data.get("linkedin") or "",
         "website": data.get("website") or "",
         "email": data.get("email") or "",
@@ -180,7 +186,7 @@ def list_cards(path=None):
 
 _EDITABLE = [
     "eng_name", "zh_name", "title", "org", "slogan", "skills", "avatar_path",
-    "threads", "instagram", "linkedin", "website", "email", "line_url", "phone", "style", "lang_primary",
+    "threads", "instagram", "youtube", "linkedin", "website", "email", "line_url", "phone", "style", "lang_primary",
 ]
 
 
