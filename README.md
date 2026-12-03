@@ -1,6 +1,22 @@
-# Namecard Studio
+<p align="center">
+  <img src="static/favicon.png" width="88" alt="Namecard Studio">
+</p>
 
-一套自架的數位名片產生器。用 FastAPI 寫成，內建 14 套可即時預覽的卡片風格，登入後填資料就能產出一張有獨立網址、OG 分享圖與 QR code 的名片頁。
+<h1 align="center">Namecard Studio</h1>
+
+<p align="center">自架的數位名片產生器 — 14 套即時預覽風格、OG 分享圖、QR code、Email OTP 登入</p>
+
+<p align="center">
+  <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
+  <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-66_lines-5c5c5c?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/preview.gif" width="860" alt="樣板瀏覽：點左側樣板，右側即時切換風格">
+</p>
+
+用 FastAPI 寫成，內建 14 套可即時預覽的卡片風格，登入後填資料就能產出一張有獨立網址、OG 分享圖與 QR code 的名片頁。
 
 想自己開一個名片服務給朋友用，clone 下來、填好 Gmail 寄信設定就能跑。
 
