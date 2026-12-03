@@ -4,6 +4,7 @@ import io
 import os
 import re
 import secrets
+import sys
 import time
 from pathlib import Path
 from urllib.parse import quote, urlparse
@@ -45,7 +46,13 @@ _load_env()
 def _secret_key():
     env_key = os.environ.get("SECRET_KEY")
     if env_key:
-        return env_key
+        if len(env_key) >= 16:
+            return env_key
+        print(
+            '[WARN] SECRET_KEY 太短（<16 字），已忽略並改用自動產生的金鑰。'
+            ' 請設一把夠長的：python3 -c "import secrets; print(secrets.token_hex(32))"',
+            file=sys.stderr, flush=True,
+        )
     key_file = BASE_DIR / "data" / "secret.key"
     if key_file.exists():
         return key_file.read_text(encoding="utf-8").strip()
