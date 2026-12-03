@@ -188,20 +188,26 @@
 
     var sc = document.getElementById('saveContact');
     if (sc) sc.addEventListener('click', function () {
-      var vcard = [
-        'BEGIN:VCARD', 'VERSION:3.0',
-        'FN:{{ card.zh_name or card.eng_name }}',
-        'N:{{ card.zh_name or card.eng_name }};;;;'{% if card.org %},
-        'ORG:{{ card.org }}'{% endif %}{% if card.title %},
-        'TITLE:{{ card.title }}'{% endif %}{% if card.phone %},
-        'TEL;TYPE=CELL:{{ card.phone }}'{% endif %}{% if card.email %},
-        'EMAIL:{{ card.email }}'{% endif %}{% if card.website %},
-        'URL:{{ card.website }}'{% endif %},
-        'END:VCARD'
-      ].join('\r\n');
-      var blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+      var C = {
+        fn: {{ (card.zh_name or card.eng_name)|tojson }},
+        org: {{ (card.org or '')|tojson }},
+        title: {{ (card.title or '')|tojson }},
+        phone: {{ (card.phone or '')|tojson }},
+        email: {{ (card.email or '')|tojson }},
+        website: {{ (card.website or '')|tojson }},
+        dl: {{ (card.eng_name or card.zh_name)|tojson }}
+      };
+      function ev(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
+      var lines = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + ev(C.fn), 'N:' + ev(C.fn) + ';;;;'];
+      if (C.org) lines.push('ORG:' + ev(C.org));
+      if (C.title) lines.push('TITLE:' + ev(C.title));
+      if (C.phone) lines.push('TEL;TYPE=CELL:' + ev(C.phone));
+      if (C.email) lines.push('EMAIL:' + ev(C.email));
+      if (C.website) lines.push('URL:' + ev(C.website));
+      lines.push('END:VCARD');
+      var blob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
       var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = '{{ card.eng_name or card.zh_name }}.vcf';
+      a.href = URL.createObjectURL(blob); a.download = String(C.dl || 'card').replace(/[^\w.-]+/g, '_') + '.vcf';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });

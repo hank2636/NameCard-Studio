@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-132_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-147_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -80,6 +80,18 @@ uvicorn app.main:app --host 0.0.0.0 --port 18854
 | `SECRET_KEY` | セッションキー。空なら `data/secret.key` に自動生成 |
 
 `data/`（SQLite 名刺データベースと鍵）、`.env`、ユーザーのアバター、実際の名刺 OG 画像はすべてバージョン管理から除外されるので、安心して公開できます。
+
+## セキュリティ
+
+よくあるリスクはデフォルトで対策済みなので、セルフホストする人が別途設定する必要はありません：
+
+- ログインコード（OTP）は 6 桁・10 分有効、5 回間違えるとロックして無効化。送信にはクールダウンがあり、受信箱を溢れさせられません。
+- 名刺のリンクは `http` / `https` のみ許可し、`javascript:` などの危険なスキームはブロック。連絡先保存の vCard は特殊文字をエスケープし、メール形式も検証します。
+- 出力はすべて Jinja2 で自動エスケープ、SQL はすべてパラメータ化。アップロードされたアバターは本物の画像か検証し、5MB 上限・拡張子許可リスト付き。
+- セキュリティヘッダー（CSP、nosniff、X-Frame-Options、Referrer-Policy）を標準装備。HTTPS 経由なら HSTS と Secure クッキーも付与します。
+- 各項目の長さとスキルタグ数に上限を設定。`.env`・データベース・鍵・ユーザーアバターはすべてバージョン管理外です。
+
+やることは 2 つだけ：`SECRET_KEY` を自動生成させる（または十分に長いものを自分で設定する）、そして公開時は HTTPS で配信する（下記「デプロイ」参照）。
 
 ## デプロイ
 

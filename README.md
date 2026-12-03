@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-132_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-147_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -80,6 +80,18 @@ uvicorn app.main:app --host 0.0.0.0 --port 18854
 | `SECRET_KEY` | Session 金鑰，留空會自動產生在 `data/secret.key` |
 
 `data/`（SQLite 名片資料庫、金鑰）、`.env`、使用者頭像與真實名片 OG 圖都不會進版控，放心公開。
+
+## 安全性
+
+這套服務預設就把常見風險擋在前面，自架者不用額外設定：
+
+- 登入碼（OTP）6 位、10 分鐘有效、錯 5 次即鎖定並失效；寄送有冷卻，避免信箱被灌爆。
+- 名片連結只接受 `http` / `https`，`javascript:` 等危險連結會被擋掉；儲存聯絡人的 vCard 會跳脫特殊字元，Email 格式會驗證。
+- 所有輸出經 Jinja2 自動跳脫；SQL 全參數化查詢；上傳頭像會驗證是真的圖片、限 5MB、副檔名白名單。
+- 內建安全標頭（CSP、nosniff、X-Frame-Options、Referrer-Policy）；走 HTTPS 時自動加上 HSTS 與 Secure cookie。
+- 欄位與技能數量都有長度上限，避免被塞爆；`.env`、資料庫、金鑰、使用者頭像都不進版控。
+
+你只要做兩件事：讓 `SECRET_KEY` 自動產生（或自己設一把夠長的），以及對外時走 HTTPS（見下方「部署」）。
 
 ## 部署
 

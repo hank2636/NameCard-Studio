@@ -1,3 +1,4 @@
+import io
 import os
 import re
 import secrets
@@ -10,11 +11,12 @@ from fastapi.responses import RedirectResponse, HTMLResponse, PlainTextResponse,
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
+from PIL import Image
 
 from . import db
 from . import og
 from .mailer import send_otp
-from .styles import style_list, template_of, DEFAULT_STYLE
+from .styles import style_list, template_of, DEFAULT_STYLE, STYLES
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -47,6 +49,10 @@ def _secret_key():
     key_file.parent.mkdir(parents=True, exist_ok=True)
     key = secrets.token_hex(32)
     key_file.write_text(key, encoding="utf-8")
+    try:
+        os.chmod(key_file, 0o600)
+    except OSError:
+        pass
     return key
 
 
@@ -58,15 +64,92 @@ HOME_SLUG = os.environ.get("HOME_SLUG", "")
 
 OTP_TTL = 600
 OTP_COOLDOWN = 60
+OTP_MAX_ATTEMPTS = 5
 ALLOWED_AVATAR_EXT = {"jpg", "jpeg", "png", "webp"}
 MAX_AVATAR_BYTES = 5 * 1024 * 1024
 
+MAX_LEN = {
+    "eng_name": 80, "zh_name": 80, "title": 120, "org": 120, "slogan": 300,
+    "threads": 400, "instagram": 400, "youtube": 400, "linkedin": 400,
+    "website": 400, "email": 254, "line_url": 400, "phone": 40,
+    "skill_name": 60, "skill_desc": 500,
+}
+MAX_SKILLS = 30
+
+HTTPS_ONLY = PUBLIC_BASE.lower().startswith("https")
+
+_last_otp_global = 0.0
+
 app = FastAPI()
-app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SECRET_KEY,
+    https_only=HTTPS_ONLY,
+    same_site="lax",
+    max_age=14 * 24 * 3600,
+)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "img-src 'self' data:; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "script-src 'self' 'unsafe-inline'; "
+        "connect-src 'self'; "
+        "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'",
+    )
+    if HTTPS_ONLY:
+        resp.headers.setdefault(
+            "Strict-Transport-Security", "max-age=63072000; includeSubDomains"
+        )
+    return resp
+
+
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 db.init_db()
+
+
+def _clip(s, n):
+    return (s or "").strip()[:n]
+
+
+def _safe_url(u, limit=400):
+    u = (u or "").strip()[:limit]
+    if not u:
+        return ""
+    head = u.split("/", 1)[0]
+    if ":" in head and not u.lower().startswith(("http://", "https://")):
+        return ""
+    return u
+
+
+def _render_href(u):
+    u = (u or "").strip()
+    if not u:
+        return ""
+    head = u.split("/", 1)[0]
+    if ":" in head and not u.lower().startswith(("http://", "https://", "mailto:", "tel:")):
+        return "#"
+    return u
+
+
+def _safe_email(e):
+    e = (e or "").strip()[:254]
+    if not e:
+        return ""
+    if re.search(r"[\s<>,;]", e) or e.count("@") != 1:
+        return ""
+    return e
 
 
 def _handle_from_url(url):
@@ -92,25 +175,27 @@ def _web_label(url):
 def build_links(card):
     links = []
     if card.get("threads"):
-        links.append({"key": "threads", "label": "Threads", "href": card["threads"],
+        links.append({"key": "threads", "label": "Threads", "href": _render_href(card["threads"]),
                       "sub": _handle_from_url(card["threads"]), "blank": True})
     if card.get("instagram"):
-        links.append({"key": "instagram", "label": "Instagram", "href": card["instagram"],
+        links.append({"key": "instagram", "label": "Instagram", "href": _render_href(card["instagram"]),
                       "sub": _handle_from_url(card["instagram"]), "blank": True})
     if card.get("youtube"):
-        links.append({"key": "youtube", "label": "YouTube", "href": card["youtube"],
+        links.append({"key": "youtube", "label": "YouTube", "href": _render_href(card["youtube"]),
                       "sub": "", "blank": True})
     if card.get("email"):
-        links.append({"key": "email", "label": "Email", "href": "mailto:" + card["email"],
-                      "sub": card["email"], "blank": False})
+        em = _safe_email(card["email"])
+        if em:
+            links.append({"key": "email", "label": "Email", "href": "mailto:" + em,
+                          "sub": em, "blank": False})
     if card.get("line_url"):
-        links.append({"key": "line", "label": "LINE", "href": card["line_url"],
+        links.append({"key": "line", "label": "LINE", "href": _render_href(card["line_url"]),
                       "sub": "", "blank": True})
     if card.get("website"):
-        links.append({"key": "web", "label": "官方網站", "href": card["website"],
+        links.append({"key": "web", "label": "官方網站", "href": _render_href(card["website"]),
                       "sub": _web_label(card["website"]), "blank": True})
     if card.get("linkedin"):
-        links.append({"key": "linkedin", "label": "LinkedIn", "href": card["linkedin"],
+        links.append({"key": "linkedin", "label": "LinkedIn", "href": _render_href(card["linkedin"]),
                       "sub": card.get("zh_name", ""), "blank": True})
     return links
 
@@ -246,32 +331,16 @@ async def make_post(
     if request.session.get("authed") is not True:
         return RedirectResponse("/login", status_code=303)
 
-    skill_list = _skills_from_form(skill_name, skill_desc)
-
-    data = {
-        "eng_name": eng_name.strip(), "zh_name": zh_name.strip(),
-        "title": title.strip(), "org": org.strip(), "slogan": slogan.strip(),
-        "skills": skill_list, "threads": threads.strip(), "instagram": instagram.strip(),
-        "youtube": youtube.strip(),
-        "linkedin": linkedin.strip(), "website": website.strip(), "email": email.strip(),
-        "line_url": line_url.strip(), "phone": phone.strip(), "style": style.strip() or "clay",
-        "lang_primary": "zh" if lang_primary == "zh" else "en",
-    }
-
+    data = _build_data(eng_name, zh_name, title, org, slogan,
+                       _skills_from_form(skill_name, skill_desc),
+                       threads, instagram, youtube, linkedin, website, email,
+                       line_url, phone, style, lang_primary)
     slug = db._unique_slug(db._slugify(data["eng_name"], data["zh_name"]))
-
-    if avatar is not None and avatar.filename:
-        ext = avatar.filename.rsplit(".", 1)[-1].lower() if "." in avatar.filename else ""
-        if ext not in ALLOWED_AVATAR_EXT:
-            return PlainTextResponse("頭像格式僅支援 jpg / jpeg / png / webp", status_code=400)
-        content = await avatar.read()
-        if len(content) > MAX_AVATAR_BYTES:
-            return PlainTextResponse("頭像檔案不可超過 5MB", status_code=400)
-        avatar_dir = BASE_DIR / "static" / "avatars"
-        avatar_dir.mkdir(parents=True, exist_ok=True)
-        (avatar_dir / f"{slug}.{ext}").write_bytes(content)
-        data["avatar_path"] = f"/static/avatars/{slug}.{ext}"
-
+    avatar_path, err = await _save_avatar(avatar, slug)
+    if err:
+        return err
+    if avatar_path:
+        data["avatar_path"] = avatar_path
     slug = db.insert_card(data)
     og.generate(db.get_card(slug), slug)
     return RedirectResponse("/" + quote(slug), status_code=303)
@@ -292,9 +361,10 @@ def login_get(request: Request):
 
 @app.post("/login")
 def login_post(request: Request):
+    global _last_otp_global
     now = time.time()
     last = request.session.get("otp_sent_at", 0)
-    if now - last < OTP_COOLDOWN:
+    if now - last < OTP_COOLDOWN or now - _last_otp_global < OTP_COOLDOWN:
         return templates.TemplateResponse(
             request, "login.html",
             {"error": "寄送太頻繁，請稍後再試"},
@@ -303,6 +373,8 @@ def login_post(request: Request):
     request.session["otp"] = code
     request.session["otp_exp"] = now + OTP_TTL
     request.session["otp_sent_at"] = now
+    request.session["otp_tries"] = 0
+    _last_otp_global = now
     send_otp(OWNER_EMAIL, code)
     return RedirectResponse("/verify", status_code=303)
 
@@ -316,11 +388,22 @@ def verify_get(request: Request):
 def verify_post(request: Request, code: str = Form("")):
     stored = request.session.get("otp")
     exp = request.session.get("otp_exp", 0)
-    if stored and code.strip() == stored and time.time() <= exp:
+    tries = request.session.get("otp_tries", 0)
+    if not stored or time.time() > exp or tries >= OTP_MAX_ATTEMPTS:
+        request.session.pop("otp", None)
+        request.session.pop("otp_exp", None)
+        return templates.TemplateResponse(
+            request, "verify.html",
+            {"error": "驗證碼錯誤或已過期，請重新寄送登入碼"},
+        )
+    if secrets.compare_digest(code.strip(), stored):
         request.session["authed"] = True
         request.session.pop("otp", None)
         request.session.pop("otp_exp", None)
+        request.session.pop("otp_tries", None)
+        request.session.pop("otp_sent_at", None)
         return RedirectResponse("/make", status_code=303)
+    request.session["otp_tries"] = tries + 1
     return templates.TemplateResponse(
         request, "verify.html",
         {"error": "驗證碼錯誤或已過期"},
@@ -339,9 +422,16 @@ async def _save_avatar(avatar, slug):
     ext = avatar.filename.rsplit(".", 1)[-1].lower() if "." in avatar.filename else ""
     if ext not in ALLOWED_AVATAR_EXT:
         return None, PlainTextResponse("頭像格式僅支援 jpg / jpeg / png / webp", status_code=400)
+    if getattr(avatar, "size", None) and avatar.size > MAX_AVATAR_BYTES:
+        return None, PlainTextResponse("頭像檔案不可超過 5MB", status_code=400)
     content = await avatar.read()
     if len(content) > MAX_AVATAR_BYTES:
         return None, PlainTextResponse("頭像檔案不可超過 5MB", status_code=400)
+    try:
+        with Image.open(io.BytesIO(content)) as im:
+            im.verify()
+    except Exception:
+        return None, PlainTextResponse("頭像必須是有效的圖片檔", status_code=400)
     avatar_dir = BASE_DIR / "static" / "avatars"
     avatar_dir.mkdir(parents=True, exist_ok=True)
     (avatar_dir / f"{slug}.{ext}").write_bytes(content)
@@ -353,24 +443,36 @@ def _skills_from_form(names, descs):
     descs = descs or []
     out = []
     for i, name in enumerate(names):
-        name = (name or "").strip()
+        name = _clip(name, MAX_LEN["skill_name"])
         if not name:
             continue
-        desc = (descs[i] if i < len(descs) else "").strip()
+        desc = _clip(descs[i] if i < len(descs) else "", MAX_LEN["skill_desc"])
         out.append({"name": name, "desc": desc})
+        if len(out) >= MAX_SKILLS:
+            break
     return out
 
 
 def _build_data(eng_name, zh_name, title, org, slogan, skills,
                 threads, instagram, youtube, linkedin, website, email, line_url, phone, style,
                 lang_primary="en"):
+    style = (style or "").strip()
     return {
-        "eng_name": eng_name.strip(), "zh_name": zh_name.strip(),
-        "title": title.strip(), "org": org.strip(), "slogan": slogan.strip(),
-        "skills": skills, "threads": threads.strip(), "instagram": instagram.strip(),
-        "youtube": youtube.strip(),
-        "linkedin": linkedin.strip(), "website": website.strip(), "email": email.strip(),
-        "line_url": line_url.strip(), "phone": phone.strip(), "style": style.strip() or "clay",
+        "eng_name": _clip(eng_name, MAX_LEN["eng_name"]),
+        "zh_name": _clip(zh_name, MAX_LEN["zh_name"]),
+        "title": _clip(title, MAX_LEN["title"]),
+        "org": _clip(org, MAX_LEN["org"]),
+        "slogan": _clip(slogan, MAX_LEN["slogan"]),
+        "skills": skills,
+        "threads": _safe_url(threads, MAX_LEN["threads"]),
+        "instagram": _safe_url(instagram, MAX_LEN["instagram"]),
+        "youtube": _safe_url(youtube, MAX_LEN["youtube"]),
+        "linkedin": _safe_url(linkedin, MAX_LEN["linkedin"]),
+        "website": _safe_url(website, MAX_LEN["website"]),
+        "email": _safe_email(email),
+        "line_url": _safe_url(line_url, MAX_LEN["line_url"]),
+        "phone": _clip(phone, MAX_LEN["phone"]),
+        "style": style if style in STYLES else "clay",
         "lang_primary": "zh" if lang_primary == "zh" else "en",
     }
 

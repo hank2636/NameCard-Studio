@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-132_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-147_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -80,6 +80,18 @@ Open `http://localhost:18854/ui` for the style preview and `/make` to build a ca
 | `SECRET_KEY` | Session key; leave empty to auto-generate at `data/secret.key` |
 
 `data/` (the SQLite card database and the key), `.env`, user avatars, and real card OG images are all kept out of version control, so it's safe to make public.
+
+## Security
+
+Sensible defaults ship out of the box, so a self-hoster doesn't have to configure anything:
+
+- Login codes (OTP) are 6 digits, valid for 10 minutes, locked and invalidated after 5 wrong tries; sending is rate-limited so the inbox can't be flooded.
+- Card links accept only `http` / `https` — dangerous schemes like `javascript:` are blocked; the save-to-contacts vCard escapes special characters, and the email field is format-checked.
+- All output is auto-escaped by Jinja2; every SQL query is parameterized; uploaded avatars are verified to be real images, capped at 5MB, with an extension allowlist.
+- Built-in security headers (CSP, nosniff, X-Frame-Options, Referrer-Policy); over HTTPS it also sets HSTS and a Secure cookie.
+- Field lengths and the number of skill tags are capped to prevent bloat; `.env`, the database, keys, and user avatars are all kept out of version control.
+
+You only need to do two things: let `SECRET_KEY` auto-generate (or set a long one yourself), and serve over HTTPS when going public (see Deployment below).
 
 ## Deployment
 

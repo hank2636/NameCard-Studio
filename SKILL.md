@@ -102,6 +102,21 @@ description: Build a self-hostable digital namecard (digital business card) webs
 
 OG 分享圖用 PIL 畫中文，Linux 上要先裝字型否則中文變方塊：`sudo apt install fonts-wqy-zenhei fonts-dejavu`。
 
+## 安全性（預設已內建，要向使用者說明）
+
+這套服務預設就處理了常見攻擊面，架起來即安全，使用者不用自己額外加工。建置完可以直接告訴使用者「這些都幫你顧好了」：
+
+- **登入**：OTP 6 位、10 分鐘有效、錯 5 次即鎖定並失效（`OTP_MAX_ATTEMPTS`）；寄送有 session 與全域雙重冷卻（`OTP_COOLDOWN`），避免信箱被灌爆。驗證用 `secrets.compare_digest` 常數時間比對。
+- **XSS / 連結**：名片連結只接受 `http` / `https`（`_safe_url` / `_render_href`），`javascript:`、`data:` 等會被擋；Email 走 `_safe_email` 格式驗證；模板全程 Jinja2 自動跳脫；vCard 在 JS 端用 `|tojson` 注入並跳脫 vCard 特殊字元。
+- **上傳**：頭像限白名單副檔名、5MB、且用 Pillow `verify()` 確認是真的圖片（擋偽裝檔）。
+- **注入**：`app/db.py` 全參數化查詢；`style` 走白名單、`template_of` 用 `.get()` 預設（無模板路徑穿越）。
+- **標頭 / cookie**：內建 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`；`PUBLIC_BASE` 為 https 時自動開啟 `https_only` cookie 與 HSTS。
+- **資源**：各欄位長度與技能數量都有上限（`MAX_LEN` / `MAX_SKILLS`），避免大量輸入塞爆 DB 與 OG 繪圖。
+
+**要提醒使用者自己做的只有兩件**：
+1. 對外時務必走 HTTPS（反向代理或隧道，見上面「對外公開」），cookie 的 Secure 與 HSTS 才會生效。
+2. 正式環境建議在 `.env` 設一把夠長的 `SECRET_KEY`（留空會自動在 `data/secret.key` 產生 256-bit 金鑰，權限設為 600），不要外洩或進版控。
+
 ## 架構地圖
 
 - `app/main.py` — 所有路由。`_render_card()` 組模板 context；`DEMO_CARD` 是 `/demo` 假資料；登入 `/login`→OTP→`/verify`；`/invite/{token}` 讓站長邀請他人建卡；`/{slug}` catch-all 放最後。
