@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-147_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-152_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -78,6 +78,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 18854
 | `BRAND_DOMAIN` | OG 画像のフッターに表示するブランドドメイン文字列 |
 | `HOME_SLUG` | トップ `/` のリダイレクト先 slug。空ならテンプレート入口を表示 |
 | `SECRET_KEY` | セッションキー。空なら `data/secret.key` に自動生成 |
+| `ADMIN_PREFIX` | 管理画面パスの接頭辞（例 `/x8f2a9`）。ボットに `/login` を見つけさせない。空＝デフォルトパス |
+| `HOST` / `PORT` | バインドアドレスとポート。既定 `127.0.0.1:18854`、コンテナのみ `HOST=0.0.0.0` |
 
 `data/`（SQLite 名刺データベースと鍵）、`.env`、ユーザーのアバター、実際の名刺 OG 画像はすべてバージョン管理から除外されるので、安心して公開できます。
 
@@ -90,8 +92,9 @@ uvicorn app.main:app --host 0.0.0.0 --port 18854
 - 出力はすべて Jinja2 で自動エスケープ、SQL はすべてパラメータ化。アップロードされたアバターは本物の画像か検証し、5MB 上限・拡張子許可リスト付き。
 - セキュリティヘッダー（CSP、nosniff、X-Frame-Options、Referrer-Policy）を標準装備。HTTPS 経由なら HSTS と Secure クッキーも付与します。
 - 各項目の長さとスキルタグ数に上限を設定。`.env`・データベース・鍵・ユーザーアバターはすべてバージョン管理外です。
+- OTP 送信にはグローバルなクールダウンがあり、公開時は秘密の `ADMIN_PREFIX` を設定すれば管理画面が固定の `/login`・`/make` でなくなり、ボットに見つけられてメール送信を誘発されません。
 
-やることは 2 つだけ：`SECRET_KEY` を自動生成させる（または十分に長いものを自分で設定する）、そして公開時は HTTPS で配信する（下記「デプロイ」参照）。
+やること：`SECRET_KEY` を自動生成させる（または十分に長いものを設定）、公開時は HTTPS で配信する（下記「デプロイ」参照）、そして自分だけが知る `ADMIN_PREFIX` を設定する。
 
 ## デプロイ
 

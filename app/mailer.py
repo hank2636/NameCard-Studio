@@ -4,6 +4,14 @@ import sys
 from email.message import EmailMessage
 
 
+def _mask(addr):
+    addr = addr or ""
+    if "@" not in addr:
+        return "***"
+    user, domain = addr.split("@", 1)
+    return user[:2] + "***@" + domain
+
+
 def send_otp(to, code):
     user = os.environ.get("GMAIL_USER", "")
     pwd = os.environ.get("GMAIL_APP_PASSWORD", "")
@@ -23,4 +31,4 @@ def send_otp(to, code):
             smtp.login(user, pwd)
             smtp.send_message(msg)
     except Exception as e:
-        print(f"[MAILER-ERROR] 寄送 OTP 失敗 to={to}: {e}", file=sys.stderr, flush=True)
+        print(f"[MAILER-ERROR] 寄送 OTP 失敗 to={_mask(to)}: {e}", file=sys.stderr, flush=True)

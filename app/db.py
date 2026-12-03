@@ -29,8 +29,13 @@ def _norm_skills(raw):
 
 
 def _connect(path=None):
-    conn = sqlite3.connect(str(path or DB_PATH))
+    conn = sqlite3.connect(str(path or DB_PATH), timeout=10)
     conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=10000")
+    except sqlite3.OperationalError:
+        pass
     return conn
 
 
@@ -77,7 +82,23 @@ def init_db(path=None):
             CREATE TABLE IF NOT EXISTS invites (
                 token TEXT PRIMARY KEY,
                 created_at TEXT,
-                expires_at REAL
+                expires_at REAL,
+                uses INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+        try:
+            conn.execute("ALTER TABLE invites ADD COLUMN uses INTEGER NOT NULL DEFAULT 0")
+        except sqlite3.OperationalError:
+            pass
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS otps (
+                login_id TEXT PRIMARY KEY,
+                code_hash TEXT NOT NULL,
+                expires_at REAL NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT
             )
             """
         )
@@ -86,12 +107,20 @@ def init_db(path=None):
         conn.close()
 
 
+RESERVED_SLUGS = {
+    "", "ui", "make", "made", "login", "verify", "logout", "admin",
+    "edit", "delete", "invite", "preview", "static", "demo",
+}
+
+
 def _slugify(eng_name, zh_name):
     base = re.sub(r"[^a-z0-9]+", "-", (eng_name or "").lower()).strip("-")
-    zh = (zh_name or "").strip()
-    if base and zh:
-        return f"{base}-{zh}"
-    return base or zh or "card"
+    zh = re.sub(r"[^0-9A-Za-z一-鿿]+", "", (zh_name or ""))
+    slug = f"{base}-{zh}" if (base and zh) else (base or zh or "card")
+    slug = slug.strip("-")[:80] or "card"
+    if slug in RESERVED_SLUGS:
+        slug = f"{slug}-card"
+    return slug
 
 
 def slug_exists(slug, path=None):
@@ -230,8 +259,9 @@ def create_invite(ttl_seconds=1800, path=None):
     now = time.time()
     conn = _connect(path)
     try:
+        conn.execute("DELETE FROM invites WHERE expires_at < ?", (now,))
         conn.execute(
-            "INSERT INTO invites (token, created_at, expires_at) VALUES (?, ?, ?)",
+            "INSERT INTO invites (token, created_at, expires_at, uses) VALUES (?, ?, ?, 0)",
             (token, datetime.now(TPE).isoformat(), now + ttl_seconds),
         )
         conn.commit()
@@ -253,3 +283,53 @@ def get_invite(token, path=None):
     if time.time() > (inv.get("expires_at") or 0):
         return None
     return inv
+
+
+def bump_invite(token, path=None):
+    conn = _connect(path)
+    try:
+        conn.execute("UPDATE invites SET uses = uses + 1 WHERE token = ?", (token,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def create_otp(login_id, code_hash, expires_at, path=None):
+    conn = _connect(path)
+    try:
+        conn.execute("DELETE FROM otps WHERE expires_at < ?", (expires_at - 3600,))
+        conn.execute(
+            "INSERT OR REPLACE INTO otps (login_id, code_hash, expires_at, attempts, created_at) "
+            "VALUES (?, ?, ?, 0, ?)",
+            (login_id, code_hash, expires_at, datetime.now(TPE).isoformat()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_otp(login_id, path=None):
+    conn = _connect(path)
+    try:
+        row = conn.execute("SELECT * FROM otps WHERE login_id = ?", (login_id,)).fetchone()
+    finally:
+        conn.close()
+    return dict(row) if row else None
+
+
+def bump_otp_attempts(login_id, path=None):
+    conn = _connect(path)
+    try:
+        conn.execute("UPDATE otps SET attempts = attempts + 1 WHERE login_id = ?", (login_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def delete_otp(login_id, path=None):
+    conn = _connect(path)
+    try:
+        conn.execute("DELETE FROM otps WHERE login_id = ?", (login_id,))
+        conn.commit()
+    finally:
+        conn.close()

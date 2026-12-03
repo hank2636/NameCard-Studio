@@ -35,6 +35,8 @@ description: Build a self-hostable digital namecard (digital business card) webs
 | `BRAND_DOMAIN` | OG 分享圖頁尾顯示的品牌網域文字 |
 | `HOME_SLUG` | 首頁 `/` 要導向的名片 slug，留空則顯示樣板入口 |
 | `SECRET_KEY` | Session 金鑰，留空自動產生在 `data/secret.key` |
+| `ADMIN_PREFIX` | 後台路徑前綴（例如 `/x8f2a9`），設了後台就變 `/x8f2a9/login`…，避免機器人掃 `/login` 觸發寄信。留空＝預設路徑 |
+| `HOST` / `PORT` | 綁定位址與埠，預設 `127.0.0.1:18854`；容器才設 `HOST=0.0.0.0` |
 
 ## 要帶使用者完成的事
 
@@ -106,16 +108,19 @@ OG 分享圖用 PIL 畫中文，Linux 上要先裝字型否則中文變方塊：
 
 這套服務預設就處理了常見攻擊面，架起來即安全，使用者不用自己額外加工。建置完可以直接告訴使用者「這些都幫你顧好了」：
 
-- **登入**：OTP 6 位、10 分鐘有效、錯 5 次即鎖定並失效（`OTP_MAX_ATTEMPTS`）；寄送有 session 與全域雙重冷卻（`OTP_COOLDOWN`），避免信箱被灌爆。驗證用 `secrets.compare_digest` 常數時間比對。
+- **登入**：OTP 6 位、10 分鐘有效；**OTP 與嘗試次數存在伺服器端**（`otps` 表，HMAC 雜湊），session cookie 只放 opaque `login_id`，攻擊者讀不到也猜不到。錯 5 次即鎖定、`secrets.compare_digest` 常數時間比對、登入前後都 `session.clear()`（防 session fixation）；寄送有全域冷卻防灌信；**正式環境（非 localhost）未設 Gmail 時直接拒絕登入**，不會把 OTP 印到 log。
 - **XSS / 連結**：名片連結只接受 `http` / `https`（`_safe_url` / `_render_href`），`javascript:`、`data:` 等會被擋；Email 走 `_safe_email` 格式驗證；模板全程 Jinja2 自動跳脫；vCard 在 JS 端用 `|tojson` 注入並跳脫 vCard 特殊字元。
-- **上傳**：頭像限白名單副檔名、5MB、且用 Pillow `verify()` 確認是真的圖片（擋偽裝檔）。
-- **注入**：`app/db.py` 全參數化查詢；`style` 走白名單、`template_of` 用 `.get()` 預設（無模板路徑穿越）。
-- **標頭 / cookie**：內建 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`；`PUBLIC_BASE` 為 https 時自動開啟 `https_only` cookie 與 HSTS。
-- **資源**：各欄位長度與技能數量都有上限（`MAX_LEN` / `MAX_SKILLS`），避免大量輸入塞爆 DB 與 OG 繪圖。
+- **路徑穿越**：slug 由 `_slugify` 清掉 `/`、`\`、`..`（只留英數與中日韓字），檔案寫入再用 `is_relative_to` 鎖在 `static/avatars`、`static/og` 內；保留字（admin/login…）不會被當成名片 slug。
+- **上傳**：頭像限白名單副檔名、5MB、Pillow `verify()` 確認是真的圖片、像素上限擋解壓縮炸彈；驗證失敗在寫 DB 前就擋掉（不留半張壞卡）。
+- **注入**：`app/db.py` 全參數化查詢；`style` 走白名單、`template_of` 用 `.get()` 預設。
+- **CSRF / 標頭 / cookie**：state-changing 的 POST 會比對 `Origin`（白名單外回 403）；session cookie `same_site=strict`，`PUBLIC_BASE` 為 https 時自動 `https_only` + HSTS；內建 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`。
+- **邀請連結**：`secrets.token_urlsafe(16)`、30 分鐘有效、**單一連結使用次數上限 `MAX_INVITE_USES`（25）**、過期自動清除。
+- **資源**：欄位長度與技能數量上限（`MAX_LEN` / `MAX_SKILLS`）；OG 繪圖丟 threadpool 不卡事件迴圈；SQLite 開 WAL + busy timeout。
 
-**要提醒使用者自己做的只有兩件**：
-1. 對外時務必走 HTTPS（反向代理或隧道，見上面「對外公開」），cookie 的 Secure 與 HSTS 才會生效。
+**要提醒使用者自己做的**：
+1. 對外時務必走 HTTPS（反向代理或隧道，見上面「對外公開」），cookie 的 Secure 與 HSTS 才會生效。`run.sh` 預設只綁 `127.0.0.1`，容器部署才設 `HOST=0.0.0.0`。
 2. 正式環境建議在 `.env` 設一把夠長的 `SECRET_KEY`（留空會自動在 `data/secret.key` 產生 256-bit 金鑰，權限設為 600），不要外洩或進版控。
+3. **對外時設一組秘密 `ADMIN_PREFIX`**（例如 `/x8f2a9`），後台登入／製作頁就不在固定的 `/login`、`/make`，機器人掃不到、也就無法亂觸發寄 OTP 信。這是除了寄信全域冷卻之外的第二道防線。
 
 ## 架構地圖
 

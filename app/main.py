@@ -1,16 +1,19 @@
+import hashlib
+import hmac
 import io
 import os
 import re
 import secrets
 import time
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from fastapi import FastAPI, Request, UploadFile, Form, File
 from fastapi.responses import RedirectResponse, HTMLResponse, PlainTextResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.concurrency import run_in_threadpool
 from PIL import Image
 
 from . import db
@@ -62,6 +65,14 @@ PUBLIC_BASE = os.environ.get("PUBLIC_BASE", "http://localhost:18854")
 PORT = int(os.environ.get("PORT", "18854"))
 HOME_SLUG = os.environ.get("HOME_SLUG", "")
 
+
+def _norm_admin_prefix(v):
+    v = re.sub(r"[^A-Za-z0-9_-]", "", (v or "").strip().strip("/"))
+    return "/" + v if v else ""
+
+
+ADMIN = _norm_admin_prefix(os.environ.get("ADMIN_PREFIX", ""))
+
 OTP_TTL = 600
 OTP_COOLDOWN = 60
 OTP_MAX_ATTEMPTS = 5
@@ -75,23 +86,38 @@ MAX_LEN = {
     "skill_name": 60, "skill_desc": 500,
 }
 MAX_SKILLS = 30
+MAX_INVITE_USES = 25
+MAX_IMAGE_PIXELS = 24_000_000
 
 HTTPS_ONLY = PUBLIC_BASE.lower().startswith("https")
+_PUBLIC_HOST = (urlparse(PUBLIC_BASE).hostname or "").lower()
+IS_LOCAL = _PUBLIC_HOST in ("", "localhost", "127.0.0.1", "0.0.0.0")
+ALLOWED_ORIGIN_HOSTS = {_PUBLIC_HOST, "localhost", "127.0.0.1"}
 
 _last_otp_global = 0.0
+
+
+def _otp_hash(code):
+    return hmac.new(SECRET_KEY.encode(), (code or "").encode(), hashlib.sha256).hexdigest()
 
 app = FastAPI()
 app.add_middleware(
     SessionMiddleware,
     secret_key=SECRET_KEY,
     https_only=HTTPS_ONLY,
-    same_site="lax",
-    max_age=14 * 24 * 3600,
+    same_site="strict",
+    max_age=8 * 3600,
 )
 
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        origin = request.headers.get("origin")
+        if origin:
+            oh = (urlparse(origin).hostname or "").lower()
+            if oh not in ALLOWED_ORIGIN_HOSTS:
+                return PlainTextResponse("bad origin", status_code=403)
     resp = await call_next(request)
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -295,18 +321,18 @@ def preview(request: Request, style: str = "clay", lang: str = "en"):
     return _render_card(request, card, is_demo=True)
 
 
-@app.get("/make")
+@app.get(ADMIN + "/make")
 def make_get(request: Request):
     if request.session.get("authed") is not True:
-        return RedirectResponse("/login")
+        return RedirectResponse(ADMIN + "/login")
     return templates.TemplateResponse(
         request, "make.html",
         {"styles": style_list(), "default_style": DEFAULT_STYLE,
-         "mode": "create", "action": "/make", "card": None},
+         "mode": "create", "action": ADMIN + "/make", "card": None, "admin": ADMIN},
     )
 
 
-@app.post("/make")
+@app.post(ADMIN + "/make")
 async def make_post(
     request: Request,
     eng_name: str = Form(...),
@@ -329,7 +355,7 @@ async def make_post(
     lang_primary: str = Form("en"),
 ):
     if request.session.get("authed") is not True:
-        return RedirectResponse("/login", status_code=303)
+        return RedirectResponse(ADMIN + "/login", status_code=303)
 
     data = _build_data(eng_name, zh_name, title, org, slogan,
                        _skills_from_form(skill_name, skill_desc),
@@ -342,75 +368,81 @@ async def make_post(
     if avatar_path:
         data["avatar_path"] = avatar_path
     slug = db.insert_card(data)
-    og.generate(db.get_card(slug), slug)
+    await run_in_threadpool(og.generate, db.get_card(slug), slug)
     return RedirectResponse("/" + quote(slug), status_code=303)
 
 
 @app.get("/made")
 def made(request: Request, slug: str = ""):
+    if not slug or db.get_card(slug) is None:
+        return RedirectResponse("/ui")
     return templates.TemplateResponse(
         request, "made.html",
-        {"slug": slug, "url": PUBLIC_BASE + "/" + quote(slug)},
+        {"slug": slug, "url": PUBLIC_BASE + "/" + quote(slug), "admin": ADMIN},
     )
 
 
-@app.get("/login")
+@app.get(ADMIN + "/login")
 def login_get(request: Request):
-    return templates.TemplateResponse(request, "login.html", {"error": ""})
+    return templates.TemplateResponse(request, "login.html", {"error": "", "admin": ADMIN})
 
 
-@app.post("/login")
+@app.post(ADMIN + "/login")
 def login_post(request: Request):
     global _last_otp_global
     now = time.time()
-    last = request.session.get("otp_sent_at", 0)
-    if now - last < OTP_COOLDOWN or now - _last_otp_global < OTP_COOLDOWN:
+    mail_configured = bool(os.environ.get("GMAIL_USER") and os.environ.get("GMAIL_APP_PASSWORD"))
+    if not mail_configured and not IS_LOCAL:
         return templates.TemplateResponse(
             request, "login.html",
-            {"error": "寄送太頻繁，請稍後再試"},
+            {"error": "伺服器尚未設定寄信功能，暫時無法登入", "admin": ADMIN},
+        )
+    if now - _last_otp_global < OTP_COOLDOWN:
+        return templates.TemplateResponse(
+            request, "login.html",
+            {"error": "寄送太頻繁，請稍後再試", "admin": ADMIN},
         )
     code = f"{secrets.randbelow(1000000):06d}"
-    request.session["otp"] = code
-    request.session["otp_exp"] = now + OTP_TTL
-    request.session["otp_sent_at"] = now
-    request.session["otp_tries"] = 0
+    login_id = secrets.token_urlsafe(16)
+    db.create_otp(login_id, _otp_hash(code), now + OTP_TTL)
+    request.session.clear()
+    request.session["login_id"] = login_id
     _last_otp_global = now
     send_otp(OWNER_EMAIL, code)
-    return RedirectResponse("/verify", status_code=303)
+    return RedirectResponse(ADMIN + "/verify", status_code=303)
 
 
-@app.get("/verify")
+@app.get(ADMIN + "/verify")
 def verify_get(request: Request):
-    return templates.TemplateResponse(request, "verify.html", {"error": ""})
+    return templates.TemplateResponse(request, "verify.html", {"error": "", "admin": ADMIN})
 
 
-@app.post("/verify")
+@app.post(ADMIN + "/verify")
 def verify_post(request: Request, code: str = Form("")):
-    stored = request.session.get("otp")
-    exp = request.session.get("otp_exp", 0)
-    tries = request.session.get("otp_tries", 0)
-    if not stored or time.time() > exp or tries >= OTP_MAX_ATTEMPTS:
-        request.session.pop("otp", None)
-        request.session.pop("otp_exp", None)
+    login_id = request.session.get("login_id")
+    rec = db.get_otp(login_id) if login_id else None
+    now = time.time()
+    if not rec or now > rec["expires_at"] or rec["attempts"] >= OTP_MAX_ATTEMPTS:
+        if login_id:
+            db.delete_otp(login_id)
+        request.session.pop("login_id", None)
         return templates.TemplateResponse(
             request, "verify.html",
-            {"error": "驗證碼錯誤或已過期，請重新寄送登入碼"},
+            {"error": "驗證碼錯誤或已過期，請重新寄送登入碼", "admin": ADMIN},
         )
-    if secrets.compare_digest(code.strip(), stored):
+    if secrets.compare_digest(_otp_hash(code.strip()), rec["code_hash"]):
+        db.delete_otp(login_id)
+        request.session.clear()
         request.session["authed"] = True
-        request.session.pop("otp", None)
-        request.session.pop("otp_exp", None)
-        request.session.pop("otp_tries", None)
-        request.session.pop("otp_sent_at", None)
-        return RedirectResponse("/make", status_code=303)
-    request.session["otp_tries"] = tries + 1
+        return RedirectResponse(ADMIN + "/make", status_code=303)
+    db.bump_otp_attempts(login_id)
     return templates.TemplateResponse(
         request, "verify.html",
-        {"error": "驗證碼錯誤或已過期"},
+        {"error": "驗證碼錯誤或已過期", "admin": ADMIN},
     )
 
 
-@app.get("/logout")
+@app.get(ADMIN + "/logout")
 def logout(request: Request):
     request.session.clear()
     return RedirectResponse("/ui", status_code=303)
@@ -430,11 +462,18 @@ async def _save_avatar(avatar, slug):
     try:
         with Image.open(io.BytesIO(content)) as im:
             im.verify()
+        with Image.open(io.BytesIO(content)) as im2:
+            w, h = im2.size
+        if w * h > MAX_IMAGE_PIXELS:
+            return None, PlainTextResponse("頭像圖片尺寸過大", status_code=400)
     except Exception:
         return None, PlainTextResponse("頭像必須是有效的圖片檔", status_code=400)
     avatar_dir = BASE_DIR / "static" / "avatars"
     avatar_dir.mkdir(parents=True, exist_ok=True)
-    (avatar_dir / f"{slug}.{ext}").write_bytes(content)
+    dest = (avatar_dir / f"{slug}.{ext}").resolve()
+    if not dest.is_relative_to(avatar_dir.resolve()):
+        return None, PlainTextResponse("無效的檔名", status_code=400)
+    dest.write_bytes(content)
     return f"/static/avatars/{slug}.{ext}", None
 
 
@@ -477,21 +516,21 @@ def _build_data(eng_name, zh_name, title, org, slogan, skills,
     }
 
 
-@app.get("/edit/{slug}")
+@app.get(ADMIN + "/edit/{slug}")
 def edit_get(request: Request, slug: str):
     if request.session.get("authed") is not True:
-        return RedirectResponse("/login")
+        return RedirectResponse(ADMIN + "/login")
     card = db.get_card(slug)
     if card is None:
         return PlainTextResponse("找不到這張名片", status_code=404)
     return templates.TemplateResponse(
         request, "make.html",
         {"styles": style_list(), "default_style": card.get("style", "clay"),
-         "mode": "edit", "action": "/edit/" + quote(slug), "card": card},
+         "mode": "edit", "action": ADMIN + "/edit/" + quote(slug), "card": card, "admin": ADMIN},
     )
 
 
-@app.post("/edit/{slug}")
+@app.post(ADMIN + "/edit/{slug}")
 async def edit_post(request: Request, slug: str,
                     eng_name: str = Form(...), zh_name: str = Form(...),
                     title: str = Form(""), org: str = Form(""), slogan: str = Form(""),
@@ -502,7 +541,7 @@ async def edit_post(request: Request, slug: str,
                     website: str = Form(""), email: str = Form(""), line_url: str = Form(""),
                     phone: str = Form(""), style: str = Form("clay"), lang_primary: str = Form("en")):
     if request.session.get("authed") is not True:
-        return RedirectResponse("/login", status_code=303)
+        return RedirectResponse(ADMIN + "/login", status_code=303)
     if db.get_card(slug) is None:
         return PlainTextResponse("找不到這張名片", status_code=404)
     data = _build_data(eng_name, zh_name, title, org, slogan, _skills_from_form(skill_name, skill_desc),
@@ -513,24 +552,24 @@ async def edit_post(request: Request, slug: str,
     if avatar_path:
         data["avatar_path"] = avatar_path
     db.update_card(slug, data)
-    og.generate(db.get_card(slug), slug)
+    await run_in_threadpool(og.generate, db.get_card(slug), slug)
     return RedirectResponse("/" + quote(slug), status_code=303)
 
 
-@app.get("/admin")
+@app.get(ADMIN + "/admin")
 def admin_get(request: Request):
     if request.session.get("authed") is not True:
-        return RedirectResponse("/login")
+        return RedirectResponse(ADMIN + "/login")
     return templates.TemplateResponse(
         request, "admin.html",
-        {"cards": db.list_cards(), "public_base": PUBLIC_BASE},
+        {"cards": db.list_cards(), "public_base": PUBLIC_BASE, "admin": ADMIN},
     )
 
 
-@app.post("/delete/{slug}")
+@app.post(ADMIN + "/delete/{slug}")
 def delete_post(request: Request, slug: str):
     if request.session.get("authed") is not True:
-        return RedirectResponse("/login", status_code=303)
+        return RedirectResponse(ADMIN + "/login", status_code=303)
     card = db.get_card(slug)
     if card and card.get("avatar_path"):
         try:
@@ -539,10 +578,10 @@ def delete_post(request: Request, slug: str):
             pass
     og.remove(slug)
     db.delete_card(slug)
-    return RedirectResponse("/admin", status_code=303)
+    return RedirectResponse(ADMIN + "/admin", status_code=303)
 
 
-@app.post("/invite")
+@app.post(ADMIN + "/invite")
 def invite_create(request: Request):
     if request.session.get("authed") is not True:
         return JSONResponse({"error": "unauthorized"}, status_code=401)
@@ -550,14 +589,19 @@ def invite_create(request: Request):
     return JSONResponse({"url": PUBLIC_BASE + "/invite/" + token, "ttl_minutes": 30})
 
 
+def _invite_valid(token):
+    inv = db.get_invite(token)
+    return inv is not None and inv.get("uses", 0) < MAX_INVITE_USES
+
+
 @app.get("/invite/{token}")
 def invite_get(request: Request, token: str):
-    if db.get_invite(token) is None:
+    if not _invite_valid(token):
         return PlainTextResponse("此分享連結已失效（30 分鐘內有效）", status_code=410)
     return templates.TemplateResponse(
         request, "make.html",
         {"styles": style_list(), "default_style": DEFAULT_STYLE,
-         "mode": "invite", "action": "/invite/" + token, "card": None},
+         "mode": "invite", "action": "/invite/" + token, "card": None, "admin": ""},
     )
 
 
@@ -571,7 +615,7 @@ async def invite_post(request: Request, token: str,
                       linkedin: str = Form(""),
                       website: str = Form(""), email: str = Form(""), line_url: str = Form(""),
                       phone: str = Form(""), style: str = Form("clay"), lang_primary: str = Form("en")):
-    if db.get_invite(token) is None:
+    if not _invite_valid(token):
         return PlainTextResponse("此分享連結已失效（30 分鐘內有效）", status_code=410)
     data = _build_data(eng_name, zh_name, title, org, slogan, _skills_from_form(skill_name, skill_desc),
                        threads, instagram, youtube, linkedin, website, email, line_url, phone, style, lang_primary)
@@ -582,7 +626,8 @@ async def invite_post(request: Request, token: str,
     if avatar_path:
         data["avatar_path"] = avatar_path
     slug = db.insert_card(data)
-    og.generate(db.get_card(slug), slug)
+    db.bump_invite(token)
+    await run_in_threadpool(og.generate, db.get_card(slug), slug)
     return RedirectResponse("/" + quote(slug), status_code=303)
 
 

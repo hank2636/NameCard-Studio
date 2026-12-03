@@ -63,11 +63,11 @@
     <h1>輸入登入碼</h1>
     <p class="intro">請輸入信箱收到的 6 位數登入碼（10 分鐘內有效）。</p>
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
-    <form method="post" action="/verify" id="verifyForm">
+    <form method="post" action="{{ admin }}/verify" id="verifyForm">
       <input class="code" name="code" id="codeInput" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required autofocus aria-label="6 位數登入碼" placeholder="------">
       <button class="btn-primary" type="submit">驗證</button>
     </form>
-    <a class="resend" href="/login">沒收到？重新寄送</a>
+    <a class="resend" href="{{ admin }}/login">沒收到？重新寄送</a>
   </section>
   <script>
     (function () {

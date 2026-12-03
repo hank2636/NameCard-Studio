@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-147_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-152_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -78,6 +78,8 @@ Open `http://localhost:18854/ui` for the style preview and `/make` to build a ca
 | `BRAND_DOMAIN` | Brand domain text shown in the OG image footer |
 | `HOME_SLUG` | Slug the home page `/` redirects to; leave empty to show the template entry |
 | `SECRET_KEY` | Session key; leave empty to auto-generate at `data/secret.key` |
+| `ADMIN_PREFIX` | Secret prefix for the admin paths (e.g. `/x8f2a9`) so bots can't hit `/login`; empty = default paths |
+| `HOST` / `PORT` | Bind address and port, default `127.0.0.1:18854`; set `HOST=0.0.0.0` only in a container |
 
 `data/` (the SQLite card database and the key), `.env`, user avatars, and real card OG images are all kept out of version control, so it's safe to make public.
 
@@ -90,8 +92,9 @@ Sensible defaults ship out of the box, so a self-hoster doesn't have to configur
 - All output is auto-escaped by Jinja2; every SQL query is parameterized; uploaded avatars are verified to be real images, capped at 5MB, with an extension allowlist.
 - Built-in security headers (CSP, nosniff, X-Frame-Options, Referrer-Policy); over HTTPS it also sets HSTS and a Secure cookie.
 - Field lengths and the number of skill tags are capped to prevent bloat; `.env`, the database, keys, and user avatars are all kept out of version control.
+- OTP sending has a global cooldown; set a secret `ADMIN_PREFIX` for public deployments so the admin pages aren't at the fixed `/login` / `/make`, keeping bots from finding and triggering email sends.
 
-You only need to do two things: let `SECRET_KEY` auto-generate (or set a long one yourself), and serve over HTTPS when going public (see Deployment below).
+A few things to do yourself: let `SECRET_KEY` auto-generate (or set a long one), serve over HTTPS when going public (see Deployment below), and set an `ADMIN_PREFIX` only you know.
 
 ## Deployment
 

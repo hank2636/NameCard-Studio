@@ -168,7 +168,9 @@ def image_path(slug):
 
 def remove(slug):
     try:
-        (OG_DIR / f"{slug}.png").unlink(missing_ok=True)
+        p = (OG_DIR / f"{slug}.png").resolve()
+        if p.is_relative_to(OG_DIR.resolve()):
+            p.unlink(missing_ok=True)
     except OSError:
         pass
 
@@ -238,6 +240,7 @@ def generate(card, slug):
     draw.text((x, fy), BRAND_DOMAIN, font=_font(28, BRAND_DOMAIN), fill=pal["accent"])
 
     OG_DIR.mkdir(parents=True, exist_ok=True)
-    out = OG_DIR / f"{slug}.png"
-    img.convert("RGB").save(out, "PNG")
+    out = (OG_DIR / f"{slug}.png").resolve()
+    if out.is_relative_to(OG_DIR.resolve()):
+        img.convert("RGB").save(out, "PNG")
     return f"/static/og/{slug}.png"
