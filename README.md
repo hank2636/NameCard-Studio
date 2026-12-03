@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/preview.gif" width="860" alt="樣板瀏覽：點左側樣板，右側即時切換風格">
+  <img src="docs/preview.webp" width="860" alt="樣板瀏覽：點左側樣板，右側即時切換風格">
 </p>
 
 <p align="center">

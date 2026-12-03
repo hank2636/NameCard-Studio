@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/preview.gif" width="860" alt="Template browsing: click a style on the left, the card on the right switches instantly">
+  <img src="docs/preview.webp" width="860" alt="Template browsing: click a style on the left, the card on the right switches instantly">
 </p>
 
 <p align="center">

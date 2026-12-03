@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/preview.gif" width="860" alt="テンプレート閲覧：左のスタイルをクリックすると右のカードが即座に切り替わる">
+  <img src="docs/preview.webp" width="860" alt="テンプレート閲覧：左のスタイルをクリックすると右のカードが即座に切り替わる">
 </p>
 
 <p align="center">
