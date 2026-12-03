@@ -1,3 +1,5 @@
+<p align="center"><b>繁體中文</b> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
+
 <p align="center">
   <img src="static/favicon.png" width="88" alt="Namecard Studio">
 </p>
