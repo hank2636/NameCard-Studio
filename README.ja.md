@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-93_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-132_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -83,7 +83,27 @@ uvicorn app.main:app --host 0.0.0.0 --port 18854
 
 ## デプロイ
 
-本番では `app.main:app` を任意の ASGI 方式で実行（systemd + uvicorn、uvicorn ワーカーの gunicorn、コンテナなど）、前段にリバースプロキシを置いて TLS を処理します。`PUBLIC_BASE` は実際のドメインに設定してください。
+本番では `app.main:app` を任意の ASGI 方式で実行します（systemd + uvicorn、uvicorn ワーカーの gunicorn、コンテナなど）。スマホで名刺を開いてもらうには公開 HTTPS URL が必要で、`PUBLIC_BASE` は「相手が実際に開く URL」そのものに設定しないと、OG 画像・QR コード・共有リンクが `localhost` を指してしまいます。
+
+**ドメインなし** — トンネルでローカルを公開。ドメイン購入もポート開放も不要：
+
+```bash
+cloudflared tunnel --url http://localhost:18854   # https://xxx.trycloudflare.com が得られる
+# または: ngrok http 18854
+```
+
+得られた URL を `PUBLIC_BASE` に入れます。この種の URL は再起動のたびに変わるので、デモや一時的な共有向けです。
+
+**ドメインあり** — DNS をサーバーに向け、前段にリバースプロキシを置いて TLS を処理：
+
+```
+# Caddyfile（Let's Encrypt 証明書を自動取得）
+card.example.com {
+    reverse_proxy localhost:18854
+}
+```
+
+または Cloudflare の名前付き Tunnel（受信ポートの開放不要）。そのあと `PUBLIC_BASE=https://card.example.com`、`BRAND_DOMAIN=card.example.com` を設定します。
 
 ## プロジェクト構成
 

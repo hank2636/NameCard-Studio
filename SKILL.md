@@ -55,9 +55,48 @@ description: Build a self-hostable digital namecard (digital business card) webs
 
 ### 3. 對外公開（選配）
 
-- `PUBLIC_BASE` 設成實際網域，OG 分享圖 / QR / 分享連結才會指對。
-- 前面擺反向代理（Caddy / Nginx / Cloudflare Tunnel）處理 TLS。
-- `HOME_SLUG` 填某張名片的 slug，首頁 `/` 就直接顯示那張；留空則首頁顯示樣板入口。
+本機跑起來後要讓別人用手機開名片，就得有一個公開 HTTPS 網址。**關鍵前提**：`PUBLIC_BASE` 一定要設成「別人實際打開的那個網址」，否則 OG 分享圖、QR code、複製出來的分享連結都會指回 `localhost` 而失效。依使用者有沒有網域分兩條路帶他做：
+
+#### A. 沒有網域 —— 用隧道（Tunnel）把本機直接打到公網
+
+不用買網域、不用開防火牆連接埠，隧道會給一個現成的 HTTPS 網址：
+
+- **Cloudflare Tunnel 快速模式（最省事，免帳號）**：
+  ```bash
+  cloudflared tunnel --url http://localhost:18854
+  ```
+  會印出一個 `https://<隨機>.trycloudflare.com`。把它填進 `.env` 的 `PUBLIC_BASE`，重啟服務即可對外。
+- **ngrok**：
+  ```bash
+  ngrok http 18854
+  ```
+  得到 `https://<隨機>.ngrok-free.app`，同樣填進 `PUBLIC_BASE`。
+
+這類網址**每次重啟會變**，所以每次都要同步更新 `PUBLIC_BASE` 再重啟。適合展示 / 臨時分享；要長期穩定就走下面 B，或在 ngrok/Cloudflare 綁一個固定網域。
+
+#### B. 有網域 —— 自己的網址 + 自動 TLS
+
+1. 把網域（例如 `card.example.com`）的 DNS 指到伺服器：有公開 IP 就開一筆 A record 指過去；走 Cloudflare Tunnel 則用 CNAME（見下）。
+2. 前面擺一層反向代理處理 HTTPS，兩種常見做法挑一個：
+   - **Caddy（最簡單，自動申請 Let's Encrypt 憑證）**，Caddyfile 只要：
+     ```
+     card.example.com {
+         reverse_proxy localhost:18854
+     }
+     ```
+   - **Cloudflare 具名 Tunnel（不用開任何對外連接埠，TLS 在 Cloudflare 邊緣）**：
+     ```bash
+     cloudflared tunnel create namecard
+     cloudflared tunnel route dns namecard card.example.com
+     # 在 config.yml 的 ingress 指向 http://localhost:18854 後
+     cloudflared tunnel run namecard
+     ```
+   （Nginx + certbot 也可以，只是要自己管憑證續期。）
+3. `.env` 設 `PUBLIC_BASE=https://card.example.com`，順手把 `BRAND_DOMAIN=card.example.com`（OG 圖頁尾會顯示）。
+
+#### 首頁導向
+
+`HOME_SLUG` 填某張名片的 slug，首頁 `/` 就直接顯示那張（適合「這個站就是我的名片」）；留空則首頁顯示樣板入口頁。
 
 ### 4. OG 圖中文字型（Linux）
 

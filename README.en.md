@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-93_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-132_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -83,7 +83,27 @@ Open `http://localhost:18854/ui` for the style preview and `/make` to build a ca
 
 ## Deployment
 
-In production, run `app.main:app` via any ASGI method (systemd + uvicorn, gunicorn with a uvicorn worker, or a container), with a reverse proxy in front for TLS. Remember to set `PUBLIC_BASE` to your real domain.
+In production, run `app.main:app` via any ASGI method (systemd + uvicorn, gunicorn with a uvicorn worker, or a container). To let people open a card on their phone you need a public HTTPS URL, and `PUBLIC_BASE` must be set to the exact URL people actually open — otherwise the OG images, QR codes, and share links point back at `localhost`.
+
+**No domain** — use a tunnel to expose the local app, no domain to buy and no ports to open:
+
+```bash
+cloudflared tunnel --url http://localhost:18854   # gives https://xxx.trycloudflare.com
+# or: ngrok http 18854
+```
+
+Put the URL you get into `PUBLIC_BASE`. These URLs change on each restart, so they suit demos / one-off sharing.
+
+**Have a domain** — point DNS at your server and put a reverse proxy in front for TLS:
+
+```
+# Caddyfile (auto Let's Encrypt certificates)
+card.example.com {
+    reverse_proxy localhost:18854
+}
+```
+
+Or use a Cloudflare named Tunnel (no inbound ports to open). Then set `PUBLIC_BASE=https://card.example.com` and `BRAND_DOMAIN=card.example.com`.
 
 ## Project layout
 

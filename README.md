@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://agentsskills.io"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent_Skill-agentsskills.io-5c5c5c?style=flat-square"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-2f6fe4?style=flat-square">
-  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-93_lines-5c5c5c?style=flat-square">
+  <img alt="SKILL.md" src="https://img.shields.io/badge/SKILL.md-132_lines-5c5c5c?style=flat-square">
 </p>
 
 <p align="center">
@@ -83,7 +83,27 @@ uvicorn app.main:app --host 0.0.0.0 --port 18854
 
 ## 部署
 
-正式環境用任一 ASGI 方式跑 `app.main:app` 即可（systemd + uvicorn、gunicorn with uvicorn worker、容器皆可），前面擺反向代理處理 TLS。記得把 `PUBLIC_BASE` 設成實際網域。
+正式環境用任一 ASGI 方式跑 `app.main:app`（systemd + uvicorn、gunicorn with uvicorn worker、容器皆可）。要讓別人用手機開名片得有一個公開 HTTPS 網址，而且 `PUBLIC_BASE` 一定要設成「別人實際打開的那個網址」，不然 OG 圖、QR code、分享連結會指回 `localhost`。
+
+**沒有網域** — 用隧道把本機打到公網，不用買網域也不用開連接埠：
+
+```bash
+cloudflared tunnel --url http://localhost:18854   # 得到 https://xxx.trycloudflare.com
+# 或 ngrok http 18854
+```
+
+把拿到的網址填進 `.env` 的 `PUBLIC_BASE`。這類網址每次重啟會變，適合展示 / 臨時分享。
+
+**有網域** — 指 DNS 到你的伺服器，前面擺反向代理處理 TLS：
+
+```
+# Caddyfile（自動申請 Let's Encrypt 憑證）
+card.example.com {
+    reverse_proxy localhost:18854
+}
+```
+
+或用 Cloudflare 具名 Tunnel（不用開對外連接埠）。接著 `PUBLIC_BASE=https://card.example.com`、`BRAND_DOMAIN=card.example.com`。
 
 ## 專案結構
 
