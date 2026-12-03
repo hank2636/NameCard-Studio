@@ -44,12 +44,14 @@ AI 會依序幫你做：
 
 ## 畫面
 
+完整成品名片頁（頁面較長，拆成上下兩段）：
+
 <p align="center">
-  <img src="docs/card-light.png" width="250" alt="成品名片頁（淺色）">
+  <img src="docs/card-full-1.png" width="300" alt="成品名片頁（上半）">
   &nbsp;&nbsp;
-  <img src="docs/card-dark.png" width="250" alt="成品名片頁（深色）">
+  <img src="docs/card-full-2.png" width="300" alt="成品名片頁（下半）">
 </p>
-<p align="center"><sub>成品名片頁 — 同一張卡片套不同風格，附技能展開、QR code、儲存聯絡人</sub></p>
+<p align="center"><sub>一張完整名片：頭像、介紹、可展開的技能標籤、各社群連結、QR code、一鍵儲存聯絡人（深色等其他風格見上方 GIF）</sub></p>
 
 <p align="center">
   <img src="docs/make.png" width="520" alt="製作卡片頁">
